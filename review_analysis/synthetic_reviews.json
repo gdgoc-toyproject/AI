@@ -1,0 +1,22 @@
+﻿{
+  "reviews": [
+    {
+      "review_id": "review_001",
+      "course_id": 101,
+      "section_id": 1,
+      "instructor_id": 15,
+      "content": "교수님이 질문에 적극적으로 답변해 주시고 개인 발표가 있어요.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_002",
+      "course_id": 101,
+      "section_id": null,
+      "instructor_id": 15,
+      "content": "시험 난이도가 높고 과제량도 많은 편입니다.",
+      "review_date": null,
+      "source": "synthetic"
+    }
+  ]
+}
