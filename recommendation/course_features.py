@@ -1,0 +1,218 @@
+"""Adapt NLP aggregates to the A–G course feature model."""
+
+import json
+import math
+from copy import deepcopy
+
+
+# Only connect features observed in the supplied response.
+DIMENSION_FEATURES = {
+    "A": (("participation", "discussion"),),
+    "B": (("collaboration", "group_activity"),),
+    "C": (),
+    "D": (("class_method", "class_style"),),
+    "E": (("instructor", "question_response"), ("instructor", "feedback")),
+    "F": (),
+    "G": (("class_method", "class_structure"),),
+}
+
+# MVP policies are keyed by dimension. A rule is used only with a source
+# registered for that dimension in DIMENSION_FEATURES.
+SCORE_RULES = {
+    "A": {
+        "absent_count": 1,
+        "frequency_distribution": {"low": 2, "medium": 3, "high": 4},
+    },
+    "D": {"value_distribution": {"theory": 1, "mixed": 3, "practice": 5}},
+    "F": {"frequency_distribution": {"low": 1, "medium": 3, "high": 5}},
+    "G": {"value_distribution": {"free": 1, "structured": 5}},
+}
+
+
+def _field(record, key, types, path):
+    if key not in record:
+        raise ValueError(f"{path}.{key} is missing")
+    value = record[key]
+    if type(value) not in types:
+        raise ValueError(f"{path}.{key} has an invalid type")
+    return value
+
+
+def _count(record, key, path):
+    value = _field(record, key, (int,), path)
+    if value < 0:
+        raise ValueError(f"{path}.{key} must be non-negative")
+    return value
+
+
+def _index_evidence(reviews):
+    index = {}
+    review_ids = set()
+    for review_index, review in enumerate(reviews):
+        path = f"analysis_results[{review_index}]"
+        if not isinstance(review, dict):
+            raise ValueError(f"{path} must be an object")
+        review_id = _field(review, "review_id", (str,), path)
+        if review_id in review_ids:
+            raise ValueError(f"{path}.review_id is duplicated")
+        review_ids.add(review_id)
+        features = _field(review, "features", (list,), path)
+        for feature_index, feature in enumerate(features):
+            feature_path = f"{path}.features[{feature_index}]"
+            if not isinstance(feature, dict):
+                raise ValueError(f"{feature_path} must be an object")
+            category = _field(feature, "category", (str,), feature_path)
+            name = _field(feature, "feature", (str,), feature_path)
+            for key in ("status", "frequency"):
+                _field(feature, key, (str,), feature_path)
+            for key in ("value", "evidence"):
+                _field(feature, key, (str, type(None)), feature_path)
+            count = _field(feature, "count", (int, type(None)), feature_path)
+            if count is not None and count < 0:
+                raise ValueError(f"{feature_path}.count must be non-negative")
+            index.setdefault((category, name), []).append({
+                "review_id": review_id,
+                "analysis_result_index": review_index,
+                "feature_index": feature_index,
+            })
+    return index
+
+
+def _validate_feature_stats(features, path):
+    for name, stats in features.items():
+        feature_path = f"{path}.{name}"
+        if not isinstance(stats, dict):
+            raise ValueError(f"{feature_path} must be an object")
+        _field(stats, "category", (str,), feature_path)
+        for key in ("mention_count", "present_count", "absent_count"):
+            _count(stats, key, feature_path)
+        for key in ("frequency_distribution", "value_distribution"):
+            distribution = _field(stats, key, (dict,), feature_path)
+            for label in distribution:
+                if not isinstance(label, str):
+                    raise ValueError(f"{feature_path}.{key} must have string keys")
+                _count(distribution, label, f"{feature_path}.{key}")
+
+
+def _score_evidence(features, sources, rules):
+    evidence = []
+    for name in sources:
+        stats = features[name]
+        for field, rule in rules.items():
+            if field == "absent_count":
+                counts = {"absent": stats[field]}
+                points = {"absent": rule}
+            else:
+                counts = stats[field]
+                points = rule
+            for label, score in points.items():
+                count = counts.get(label, 0)
+                if count:
+                    evidence.append({
+                        "feature": name,
+                        "field": field,
+                        "label": label,
+                        "count": count,
+                        "score": score,
+                    })
+    return evidence
+
+
+def _convert_aggregate(aggregate, index):
+    path = f"aggregated_results[{index}]"
+    if not isinstance(aggregate, dict):
+        raise ValueError(f"{path} must be an object")
+    scope = _field(aggregate, "analysis_scope", (str,), path)
+    if scope not in ("course", "section"):
+        raise ValueError(f"{path}.analysis_scope must be course or section")
+    section_types = (type(None),) if scope == "course" else (int,)
+    result = {
+        "analysis_scope": scope,
+        "course_id": _field(aggregate, "course_id", (int,), path),
+        "section_id": _field(aggregate, "section_id", section_types, path),
+        "professor_id": _field(aggregate, "professor_id", (int,), path),
+        "review_count": _count(aggregate, "review_count", path),
+        "analyzed_review_count": _count(aggregate, "analyzed_review_count", path),
+        "insufficient_data": _field(aggregate, "insufficient_data", (bool,), path),
+    }
+    analyzed_count = result["analyzed_review_count"]
+    if analyzed_count > result["review_count"]:
+        raise ValueError(f"{path}.analyzed_review_count exceeds review_count")
+    scores = _field(aggregate, "scores", (dict,), path)
+    for dimension in DIMENSION_FEATURES:
+        score = _field(scores, dimension, (int, float, type(None)), f"{path}.scores")
+        if isinstance(score, float) and not math.isfinite(score):
+            raise ValueError(f"{path}.scores.{dimension} must be finite")
+    features = _field(aggregate, "features", (dict,), path)
+    _validate_feature_stats(features, f"{path}.features")
+
+    result["nlp_scores"] = deepcopy(scores)
+    result["raw_features"] = deepcopy(features)
+    result["scores"] = dict.fromkeys(DIMENSION_FEATURES)
+    result["dimensions"] = {}
+    for dimension, source_features in DIMENSION_FEATURES.items():
+        sources = {}
+        for category, name in source_features:
+            stats = features.get(name)
+            if stats is None or stats["category"] != category:
+                continue
+            mentions = stats["mention_count"]
+            sources[name] = {
+                "mentions_per_review": mentions / result["review_count"] if result["review_count"] else None,
+                "mentions_per_analyzed_review": mentions / analyzed_count if analyzed_count else None,
+            }
+        evidence = _score_evidence(features, sources, SCORE_RULES.get(dimension, {}))
+        if result["insufficient_data"]:
+            status = "insufficient_data"
+            reason = "aggregate_flagged_insufficient_data"
+        elif evidence:
+            count = sum(item["count"] for item in evidence)
+            result["scores"][dimension] = sum(item["score"] * item["count"] for item in evidence) / count
+            status = "scored"
+            reason = None
+        elif sources:
+            status = "conversion_rule_required"
+            reason = "no_scorable_labels" if dimension in SCORE_RULES else "no_confirmed_conversion_rule"
+        else:
+            status = "no_evidence"
+            reason = "no_mapped_feature_statistics"
+        result["dimensions"][dimension] = {
+            "source_features": sources,
+            "score_status": status,
+            "score_unavailable_reason": reason,
+            "score_evidence": evidence if status == "scored" else [],
+        }
+    return result
+
+
+def convert_nlp_response(response):
+    """Return separate aggregates, section-first candidates and unscoped review evidence."""
+    if not isinstance(response, dict):
+        raise ValueError("NLP response must be an object")
+    reviews = _field(response, "analysis_results", (list,), "response")
+    aggregates = _field(response, "aggregated_results", (list,), "response")
+    evidence_index = _index_evidence(reviews)
+    converted = [_convert_aggregate(aggregate, index) for index, aggregate in enumerate(aggregates)]
+    courses = [result for result in converted if result["analysis_scope"] == "course"]
+    sections = [result for result in converted if result["analysis_scope"] == "section"]
+    section_course_ids = {result["course_id"] for result in sections}
+    return {
+        "course_results": courses,
+        "section_results": sections,
+        "preferred_results": sections + [
+            result for result in courses if result["course_id"] not in section_course_ids
+        ],
+        "analysis_results": deepcopy(reviews),
+        # These references identify matching features anywhere in the response.
+        # The sample has no link from review IDs to a specific aggregate.
+        "unscoped_evidence": [
+            {"category": category, "feature": feature, "references": references}
+            for (category, feature), references in evidence_index.items()
+        ],
+    }
+
+
+def load_course_features(path):
+    """Load a UTF-8 JSON response and convert its aggregates."""
+    with open(path, encoding="utf-8-sig") as response_file:
+        return convert_nlp_response(json.load(response_file))
