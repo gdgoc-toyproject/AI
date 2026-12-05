@@ -18,8 +18,17 @@ def aggregate_feature_results(review_ids, analysis_by_review):
         if result is None:
             continue
 
+        seen_features = set()
+
         for feature in result.get("features", []):
-            feature_data[feature["feature"]].append(feature)
+            feature_name = feature["feature"]
+
+            # 같은 리뷰 안의 동일 특성 중복 방지
+            if feature_name in seen_features:
+                continue
+
+            seen_features.add(feature_name)
+            feature_data[feature_name].append(feature)
 
     aggregated = {}
 
@@ -108,6 +117,10 @@ def aggregate_reviews(reviews, analysis_result):
             if review_id in analysis_by_review
         ]
 
+        insufficient_data = (
+            scope == "section" and len(analyzed_ids) <= 3
+        )
+
         return {
             "analysis_scope": scope,
             "course_id": group_reviews[0]["course_id"],
@@ -118,6 +131,7 @@ def aggregate_reviews(reviews, analysis_result):
             ),
             "review_count": len(group_reviews),
             "analyzed_review_count": len(analyzed_ids),
+            "insufficient_data": insufficient_data,
             "scores": {
                 key: None for key in SCORE_KEYS
             },
