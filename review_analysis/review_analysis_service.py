@@ -1,0 +1,444 @@
+import json
+from openai import OpenAI
+from dotenv import load_dotenv
+from .api_retry import call_api_with_retry
+
+load_dotenv()
+
+client = OpenAI(max_retries=0, timeout=60.0)
+MODEL = "gpt-6-luna"
+
+FEATURE_CATEGORY = {
+    "presentation": "participation",
+    "discussion": "participation",
+    "team_project": "collaboration",
+    "group_assignment": "collaboration",
+    "group_activity": "collaboration",
+    "individual_assignment": "individual_learning",
+    "exam": "assessment",
+    "exam_difficulty": "assessment",
+    "quiz": "assessment",
+    "professor_kindness": "instructor",
+    "student_care": "instructor",
+    "question_response": "instructor",
+    "feedback": "instructor",
+    "class_style": "class_method",
+    "class_structure": "class_method",
+    "difficulty": "difficulty",
+    "workload": "difficulty",
+    "pace": "difficulty"
+}
+
+FEATURE_VALUES = {
+    "presentation": ["individual", "group"],
+    "discussion": ["free", "topic", "debate"],
+    "team_project": ["project"],
+    "group_assignment": ["assignment"],
+    "group_activity": ["practice", "activity"],
+    "individual_assignment": ["report", "essay", "problem_solving", "research", "other"],
+    "exam": ["objective", "subjective", "essay", "practical"],
+    "exam_difficulty": ["easy", "medium", "hard"],
+    "quiz": ["online", "in_class", "pop_quiz"],
+    "professor_kindness": ["kind", "unkind", "mixed"],
+    "student_care": ["considerate", "insufficient", "mixed"],
+    "question_response": ["active", "insufficient", "mixed"],
+    "feedback": ["provided", "not_provided", "mixed"],
+    "class_style": ["theory", "practical", "mixed"],
+    "class_structure": ["free", "structured", "mixed"],
+    "difficulty": ["easy", "medium", "hard"],
+    "workload": ["low", "medium", "high"],
+    "pace": ["slow", "medium", "fast"]
+}
+
+ALL_VALUES = sorted({
+    value
+    for values in FEATURE_VALUES.values()
+    for value in values
+})
+
+# --------------------------------
+# 3. JSON Schema
+# --------------------------------
+
+schema = {
+    "type": "object",
+    "properties": {
+        "results": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "review_id": {"type": "string"},
+                    "features": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "category": {
+                                    "type": "string",
+                                    "enum": sorted(set(FEATURE_CATEGORY.values()))
+                                },
+                                "feature": {
+                                    "type": "string",
+                                    "enum": sorted(FEATURE_CATEGORY.keys())
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": ["present", "absent"]
+                                },
+                                "frequency": {
+                                    "type": "string",
+                                    "enum": ["high", "medium", "low", "unknown"]
+                                },
+                                "value": {
+                                    "type": ["string", "null"],
+                                    "enum": ALL_VALUES + [None]
+                                },
+                                "count": {"type": ["integer", "null"]},
+                                "evidence": {"type": "string"}
+                            },
+                            "required": [
+                                "category", "feature", "status",
+                                "frequency", "value", "count", "evidence"
+                            ],
+                            "additionalProperties": False
+                        }
+                    }
+                },
+                "required": ["review_id", "features"],
+                "additionalProperties": False
+            }
+        }
+    },
+    "required": ["results"],
+    "additionalProperties": False
+}
+
+instructions = """
+- 너는 대학 강의 평가 분석 전문가다.
+- 각 리뷰에서 실제로 언급된 강의 운영 특성만 추출한다.
+
+[공통 규칙]
+1. 리뷰에 명시된 정보만 추출한다. 추측하지 않는다.
+2. 언급되지 않은 특성은 결과에 넣지 않는다.
+3. 명시적 부정과 이중 부정을 문맥에 맞게 해석한다.
+4. 한 리뷰에서 여러 특성을 각각 추출할 수 있다.
+5. evidence에는 원문에 실제로 있는 근거 문구를 그대로 기록한다.
+6. count는 횟수가 숫자 또는 명확한 횟수 표현으로 제시된 경우에만 기록한다.
+7. status가 absent이면 frequency는 unknown, value와 count는 null이다.
+
+[빈도 기준]
+- high: 매주, 매 수업처럼 반복 빈도가 명확히 높거나 '자주 진행한다'처럼 높은 빈도가 명시된 경우
+- medium: 격주, 월 1~2회처럼 중간 빈도가 명확한 경우
+- low: 학기 중 1~2회처럼 횟수가 명확히 적은 경우
+- unknown: 빈도를 판단할 근거가 부족하거나 모호한 경우
+- '가끔', '종종', '자주 하지는 않는다'만으로는 low라고 단정하지 말고 unknown으로 둔다.
+- '학기 말', '중간에'는 시점이지 빈도가 아니다. 단, '학기 말에 한 번'처럼 횟수가 명시되면 count=1, frequency=low로 처리한다.
+
+[특성 구분]
+- presentation: 발표
+  - '개인 발표'처럼 발표 주체가 명시되면 value=individual로 추출한다.
+  - '조별 발표' 또는 '팀 발표'처럼 명시되면 value=group으로 추출한다.
+- discussion: 토론. '조별 토론'만으로 free/topic/debate 유형을 추측하지 말고 value=null로 둔다.
+  - 토론 주제나 진행 방식을 언급한 것만으로 discussion을 추출하지 않는다.
+  - 실제 토론 활동이 진행된다는 사실이 명시된 경우에만 discussion을 추출한다.
+  - 수업 운영 방식의 자유로움과 실제 토론 활동 여부를 구분한다.
+- team_project: 팀 프로젝트
+- group_assignment: 조별 과제. value=assignment로 추출한다.
+- individual_assignment: category=individual_learning, 개인 과제
+  - 개인 보고서는 value=report로 추출한다.
+  - 유형이 구체적으로 명시되지 않은 일반 개인 과제는 value=other로 추출한다.
+  - 평가 방식(assessment)이 아닌 개인 학습 활동(individual_learning)으로 분류한다.
+  - 조별 과제와 혼동하지 않는다.
+- group_activity: category=collaboration, 조별 실습·조별 활동
+  - 조별 실습이나 조별 활동이 명시되면 value=activity로 추출한다.
+  - '실습 활동'이라는 표현은 class_style이 아닌 group_activity로 분류한다.
+  - value는 activity만 사용하며 practical은 사용하지 않는다.
+- feedback: category=instructor, 교수자의 과제·학습 피드백
+  - 피드백 제공은 평가 방식(assessment)이 아닌 교수자의 지도 및 소통 특성이다.
+  - 제공 사실이 명시되면 value=provided로 추출한다.
+  - 제공하지 않는다고 명시되면 value=not_provided로 추출한다.
+  - 제공 여부 자체가 혼재된 경우에만 value=mixed로 추출한다.
+  - 피드백의 구체성이나 상세함이 부족하다는 이유만으로 mixed로 분류하지 않는다.
+- difficulty: 강의 전반의 난이도
+  - 쉽다고 명시되면 value=easy로 추출한다.
+  - 어렵다고 명시되면 value=hard로 추출한다.
+  - 쉬운 부분과 어려운 부분이 함께 언급되면 value=mixed로 추출한다.
+  - 과제 부담 및 시험 난이도와 구분한다.
+- exam: 시험의 존재 및 유형
+  - 시험 자체가 언급되면 exam present를 추출한다.
+- exam_difficulty: category=assessment, 시험 자체의 난이도
+  - 쉽다고 명시되면 value=easy로 추출한다.
+  - 보통이라고 명시되면 value=medium으로 추출한다.
+  - 어렵다고 명시되면 value=hard로 추출한다.
+- quiz: 퀴즈. 시험과 구분한다.
+- workload: category=difficulty, 과제량
+  - 과제의 양이나 개수가 많거나 적다고 명시된 경우에만 추출한다.
+  - 과제의 난이도, 요구 수준, 부담감만 언급된 경우에는 추출하지 않는다.
+  - 과제량이 많으면 value=high, 적으면 value=low로 추출한다.
+- pace: 진도 속도
+- class_style: 이론 중심/실습 중심 수업 방식
+- professor_kindness: 교수자의 친절도
+- question_response: 질문에 대한 응답
+  - value=active: 응답이 적극적이거나 충분하다고 명시된 경우
+  - value=insufficient: 응답하지 않거나 답변이 부족하다고 명시된 경우
+  - value=mixed: 적극적인 응답과 부족한 응답이 함께 언급된 경우
+  - 단순히 답변이 제공되었다는 사실만으로 active라고 판단하지 않는다.
+  - class_structure: 수업 운영 구조
+  - class_structure의 frequency는 수업 운영 구조 자체의 발생 빈도를 의미하지 않는다.
+  - '매주 정해진 순서'처럼 수업 진행 주기만 언급된 경우 frequency=unknown으로 둔다.
+  - value=free: 자유로운 토론·참여·수업 진행 방식이 명시된 경우
+  - value=structured: 정해진 순서·체계적인 진행·명확한 수업 구조가 명시된 경우
+  - value=mixed: 자유로운 방식과 체계적인 방식이 함께 언급된 경우
+  - 근거가 부족하면 추측하지 않는다.
+
+[부정 및 예외]
+- '시험은 없다'는 exam의 absent로 처리한다.
+- '중간고사는 없지만 기말고사는 있다'는 exam present로 처리한다.
+- '발표가 없지는 않다'는 발표가 존재한다는 의미이므로 presentation present로 처리한다.
+- '교수님에 대한 내용은 언급하지 않았다'는 교수자 특성을 추출하지 않는다.
+- 조별 토론에서 토론 유형을 추측하지 않는다.
+- 조별 과제의 value에 group을 넣지 않는다.
+- 빈도 표현이 모호하면 unknown으로 둔다.
+- 모든 결과는 원문 evidence로 뒷받침되어야 한다.
+"""
+
+def normalize_results(result, correction_logs):
+    """확정된 분류 규칙만 보정하고 모든 변경 사항을 로그로 남긴다."""
+    normalized = json.loads(json.dumps(result, ensure_ascii=False))
+
+    for review in normalized["results"]:
+        review_id = review["review_id"]
+        for index, feature in enumerate(review["features"], start=1):
+            name = feature["feature"]
+            prefix = f"{review_id} / feature {index} ({name})"
+
+            # feature에 따라 category를 결정적으로 보정
+            expected_category = FEATURE_CATEGORY.get(name)
+            if expected_category and feature["category"] != expected_category:
+                correction_logs.append(
+                    f"{prefix}: category {feature['category']} -> {expected_category}"
+                )
+                feature["category"] = expected_category
+
+            # absent는 값·횟수·빈도를 가질 수 없음
+            if feature["status"] == "absent":
+                if feature["frequency"] != "unknown":
+                    correction_logs.append(
+                        f"{prefix}: absent frequency {feature['frequency']} -> unknown"
+                    )
+                    feature["frequency"] = "unknown"
+                if feature["value"] is not None:
+                    correction_logs.append(
+                        f"{prefix}: absent value {feature['value']} -> null"
+                    )
+                    feature["value"] = None
+                if feature["count"] is not None:
+                    correction_logs.append(
+                        f"{prefix}: absent count {feature['count']} -> null"
+                    )
+                    feature["count"] = None
+                continue
+
+            # 질문 응답의 적극성이 원문에 명시된 경우에만 세부 value를 보정
+            # '적극적으로 답변'은 active를 뒷받침하는 명시적 근거로 취급한다.
+            if (
+                name == "question_response"
+                and feature["value"] == "provided"
+                and "적극적으로 답변" in feature["evidence"]
+            ):
+                correction_logs.append(
+                    f"{prefix}: evidence에 '적극적으로 답변'이 있어 value provided -> active"
+                )
+                feature["value"] = "active"
+
+            # group_activity는 조별 활동이라는 원문 근거가 있으면 activity로 보정
+            if (
+                name == "group_activity"
+                and feature["value"] == "group"
+                and "조별" in feature["evidence"]
+            ):
+                correction_logs.append(
+                    f"{prefix}: 조별 활동 근거로 value group -> activity"
+                )
+                feature["value"] = "activity"
+
+            # 개인 과제의 유형이 구체적으로 명시되지 않으면 other로 보정
+            if (
+                name == "individual_assignment"
+                and feature["value"] == "individual"
+                and "개인 과제" in feature["evidence"]
+            ):
+                correction_logs.append(
+                    f"{prefix}: 일반 개인 과제 근거로 value individual -> other"
+                )
+                feature["value"] = "other"
+
+            # feature별 허용 value가 아닌 값은 근거 없는 세부 분류이므로 null 처리
+            allowed_values = FEATURE_VALUES.get(name, [])
+            if feature["value"] is not None and feature["value"] not in allowed_values:
+                correction_logs.append(
+                    f"{prefix}: 허용되지 않은 value {feature['value']} -> null"
+                )
+                feature["value"] = None
+
+            # 모호한 빈도 표현은 unknown으로 보정
+            evidence = feature["evidence"]
+            vague_frequency_terms = ["가끔", "종종", "자주 하지는", "자주 하지"]
+            if any(term in evidence for term in vague_frequency_terms):
+                if feature["frequency"] != "unknown":
+                    correction_logs.append(
+                        f"{prefix}: 모호한 빈도 {feature['frequency']} -> unknown"
+                    )
+                    feature["frequency"] = "unknown"
+
+            # 원문에 발표 수행 형태가 직접 명시된 경우에만 value 보정
+            if name == "presentation" and feature["value"] is None:
+                if "개인 발표" in evidence:
+                    correction_logs.append(
+                        f"{prefix}: evidence에 '개인 발표'가 있어 value null -> individual"
+                    )
+                    feature["value"] = "individual"
+                elif "조별 발표" in evidence or "팀 발표" in evidence:
+                    correction_logs.append(
+                        f"{prefix}: evidence에 조별/팀 발표가 있어 value null -> group"
+                    )
+                    feature["value"] = "group"
+
+    # 시험 난이도는 시험의 존재를 전제로 하므로 exam present를 함께 보존한다.
+    # 원문 evidence는 exam_difficulty의 evidence를 그대로 사용한다.
+    for review in normalized["results"]:
+        existing_names = {item["feature"] for item in review["features"]}
+        exam_difficulty = next(
+            (item for item in review["features"]
+             if item["feature"] == "exam_difficulty"
+             and item["status"] == "present"),
+            None
+        )
+        if exam_difficulty and "exam" not in existing_names:
+            review["features"].append({
+                "category": FEATURE_CATEGORY["exam"],
+                "feature": "exam",
+                "status": "present",
+                "frequency": "unknown",
+                "value": None,
+                "count": None,
+                "evidence": exam_difficulty["evidence"]
+            })
+            correction_logs.append(
+                f"{review['review_id']} / exam: exam_difficulty가 명시되어 exam present를 보완 추출"
+            )
+
+    return normalized
+
+def validate_results(result, input_reviews):
+    errors = []
+    input_texts = {item["review_id"]: item["review_text"] for item in input_reviews}
+    result_ids = [item["review_id"] for item in result["results"]]
+
+    if len(result_ids) != len(set(result_ids)):
+        errors.append("중복 review_id가 있습니다.")
+    if set(result_ids) != set(input_texts):
+        errors.append("입력 리뷰와 결과 리뷰 ID가 일치하지 않습니다.")
+
+    for review in result["results"]:
+        review_id = review["review_id"]
+        original_text = input_texts.get(review_id, "")
+        seen = set()
+
+        for index, feature in enumerate(review["features"], start=1):
+            prefix = f"{review_id} / feature {index}"
+            name = feature["feature"]
+
+            if name in seen:
+                errors.append(f"{prefix}: 동일 feature 중복")
+            seen.add(name)
+
+            if name not in FEATURE_CATEGORY:
+                errors.append(f"{prefix}: 허용되지 않은 feature")
+                continue
+
+            if feature["category"] != FEATURE_CATEGORY[name]:
+                errors.append(f"{prefix}: category 오류")
+
+            if feature["status"] not in ["present", "absent"]:
+                errors.append(f"{prefix}: status 오류")
+
+            if feature["frequency"] not in ["high", "medium", "low", "unknown"]:
+                errors.append(f"{prefix}: frequency 오류")
+
+            value = feature["value"]
+            if value is not None and value not in FEATURE_VALUES[name]:
+                errors.append(f"{prefix}: feature에 허용되지 않는 value")
+
+            if feature["status"] == "absent":
+                if feature["frequency"] != "unknown":
+                    errors.append(f"{prefix}: absent frequency 오류")
+                if value is not None or feature["count"] is not None:
+                    errors.append(f"{prefix}: absent value/count 오류")
+
+            count = feature["count"]
+            if count is not None and (type(count) is not int or count < 0):
+                errors.append(f"{prefix}: count 오류")
+
+            evidence = feature["evidence"]
+            if not evidence or evidence not in original_text:
+                errors.append(f"{prefix}: evidence가 원문에 없습니다.")
+
+    return errors
+
+def analyze_reviews(input_reviews):
+    """리뷰 목록을 AI로 분석하고 보정 및 검증한 결과를 반환한다."""
+
+    if not input_reviews:
+        raise ValueError("분석할 리뷰가 없습니다.")
+
+    review_text = "\n".join(
+        f"{item['review_id']}: {item['content']}"
+        for item in input_reviews
+    )
+
+    response = call_api_with_retry(
+        client,
+        model=MODEL,
+        instructions=instructions,
+        input=review_text,
+        text={
+            "format": {
+                "type": "json_schema",
+                "name": "course_review_analysis",
+                "strict": True,
+                "schema": schema
+            }
+        }
+    )
+
+    raw_result = json.loads(response.output_text)
+
+    correction_logs = []
+    normalized_result = normalize_results(raw_result, correction_logs)
+
+    validation_reviews = [
+        {
+            "review_id": item["review_id"],
+            "review_text": item["content"]
+        }
+        for item in input_reviews
+    ]
+
+    validation_errors = validate_results(
+        normalized_result,
+        validation_reviews
+    )
+
+    if validation_errors:
+        raise ValueError({
+            "message": "분석 결과 검증에 실패했습니다.",
+            "errors": validation_errors
+        })
+
+    return {
+        "results": normalized_result["results"],
+        "correction_logs": correction_logs
+    }
+
