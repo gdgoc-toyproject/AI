@@ -18,3 +18,147 @@ python -m unittest discover -s tests -v
 누락되거나 확인되지 않은 특성은 계산에서 제외합니다. `data_coverage`는 0~1 비율입니다.
 실제 리뷰 분석 JSON을 연동할 때는 강의별 특성을 집계한 뒤
 `convert_course_features`가 받는 형식으로 변환하면 됩니다.
+
+## FastAPI 실행
+
+Python 3.12 환경에서 프로젝트 루트 기준으로 실행합니다.
+
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+$env:RECOMMENDATION_TOP_N = "5"
+$env:RECOMMENDATION_NLP_JSON_PATH = "data/samples/nlp_response.json"
+python -m uvicorn recommendation.api:app --host 127.0.0.1 --port 8000
+```
+
+샘플 경로 설정은 로컬 개발용입니다. 운영에서는 실제 NLP 집계 JSON 파일 경로를 지정하거나 Spring Boot 요청에 집계 데이터를 포함합니다.
+
+| 경로 | 용도 |
+| --- | --- |
+| [GET /health](http://127.0.0.1:8000/health) | 프로세스 응답 확인. `{"status":"ok"}` 반환 |
+| [GET /docs](http://127.0.0.1:8000/docs) | Swagger UI |
+| [GET /openapi.json](http://127.0.0.1:8000/openapi.json) | Spring Boot 연동용 OpenAPI 스키마 |
+| POST /api/v1/recommend | 교양 강의·분반 추천 |
+
+## Spring Boot 연동 명세
+
+`POST /api/v1/recommend`에 `Content-Type: application/json`으로 요청합니다.
+
+| 필드 | 타입 | 검증 및 의미 |
+| --- | --- | --- |
+| `user_id` | 정수 | 필수. 추천 점수 계산에는 사용하지 않습니다. |
+| `answers` | 객체 배열 | `question_id` 1~28을 한 번씩 포함합니다. `answer`는 1~5 정수입니다. |
+| `importance_weights` | 객체 배열 | `question_id` 1~7을 한 번씩 포함합니다. `weight`는 1~5 정수입니다. |
+| `nlp_response` | 객체 또는 `null` | 선택. NLP 응답 JSON 전체를 중첩 객체로 전달합니다. 생략하거나 `null`이면 설정된 공급자를 사용합니다. |
+
+배열의 순서는 자유입니다. 문자열, 불리언, 소수 표현은 정수 필드에서 거부됩니다.
+임시 매핑은 설문 1~4번을 A1~A4, 5~8번을 B1~B4, 같은 방식으로 25~28번을 G1~G4에 연결합니다.
+중요도 1~7번은 W-A~W-G에 연결합니다. 최종 설문 문항표와 대조 후 두 매핑 상수를 확정해야 합니다.
+Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `score_preferences`가 역채점합니다.
+
+### 전체 요청 예시
+
+```json
+{
+  "user_id": 1,
+  "answers": [
+    {"question_id": 1, "answer": 4}, {"question_id": 2, "answer": 4},
+    {"question_id": 3, "answer": 4}, {"question_id": 4, "answer": 2},
+    {"question_id": 5, "answer": 4}, {"question_id": 6, "answer": 4},
+    {"question_id": 7, "answer": 4}, {"question_id": 8, "answer": 2},
+    {"question_id": 9, "answer": 4}, {"question_id": 10, "answer": 4},
+    {"question_id": 11, "answer": 4}, {"question_id": 12, "answer": 2},
+    {"question_id": 13, "answer": 4}, {"question_id": 14, "answer": 4},
+    {"question_id": 15, "answer": 4}, {"question_id": 16, "answer": 2},
+    {"question_id": 17, "answer": 4}, {"question_id": 18, "answer": 4},
+    {"question_id": 19, "answer": 4}, {"question_id": 20, "answer": 2},
+    {"question_id": 21, "answer": 4}, {"question_id": 22, "answer": 4},
+    {"question_id": 23, "answer": 4}, {"question_id": 24, "answer": 2},
+    {"question_id": 25, "answer": 4}, {"question_id": 26, "answer": 4},
+    {"question_id": 27, "answer": 4}, {"question_id": 28, "answer": 2}
+  ],
+  "importance_weights": [
+    {"question_id": 1, "weight": 5}, {"question_id": 2, "weight": 3},
+    {"question_id": 3, "weight": 3}, {"question_id": 4, "weight": 3},
+    {"question_id": 5, "weight": 3}, {"question_id": 6, "weight": 3},
+    {"question_id": 7, "weight": 3}
+  ]
+}
+```
+
+### HTTP 200 응답 예시
+
+아래는 점수가 산출된 분반이 있을 때의 응답 예시입니다.
+
+```json
+{
+  "recommendations": [
+    {
+      "course_id": 12,
+      "section_id": 3,
+      "rank": 1,
+      "match_score": 95.2,
+      "reason": "A 성향이 학생 성향과 잘 맞습니다 (적합도 100점).",
+      "cautions": []
+    }
+  ]
+}
+```
+
+- `course_id`와 `section_id`는 정수입니다. 해당 강의에 분반 집계가 없고 강의 집계가 순위에 오른 경우 `section_id`는 `null`입니다.
+- `rank`는 1부터 시작합니다. `match_score`는 기존 알고리즘의 0~100 점수를 그대로 반환합니다.
+- `reason`은 기존 추천 이유를 공백으로 합친 문자열입니다. 이유가 없으면 빈 문자열입니다. `cautions`는 기존 주의사항 문자열 배열입니다.
+- `RECOMMENDATION_TOP_N`은 양의 정수이며 기본값은 5입니다. 순위를 산출한 후보가 적으면 그 수만큼 반환합니다.
+- 기존 `insufficient_data` 분류에 들어간 후보는 응답 배열에서 제외합니다. 분반 집계가 있는 강의는 기존 분반 우선 정책을 따르므로, 분반 데이터가 부족해도 같은 강의의 강의 집계로 대체하지 않습니다. 추천 가능한 후보가 없으면 `200 {"recommendations":[]}`을 반환합니다. 저장소의 원본 샘플도 이 경우에 해당합니다.
+- 필수 입력 누락, 설문 ID 중복, 범위 오류, 잘못된 요청 집계는 HTTP 422와 `detail` 오류 배열로 반환합니다. 파일 공급 경로 미설정, 읽기 실패, 잘못된 파일 집계는 HTTP 503과 `{"detail":"..."}`을 반환합니다.
+
+### NLP 데이터 공급
+
+요청에 `nlp_response` 객체가 있으면 해당 요청에서만 사용합니다. 유효한 빈 집계는 빈 추천 배열을 반환하며, 잘못된 집계는 파일 공급으로 넘어가지 않고 HTTP 422를 반환합니다. 필드가 없거나 `null`이면 `get_nlp_provider`를 통해 `RECOMMENDATION_NLP_JSON_PATH`에 지정된 파일을 요청마다 읽습니다. 운영 기본 데이터 파일은 없습니다.
+
+저장소의 [NLP 응답 샘플](data/samples/nlp_response.json)은 `analysis_results`와 `aggregated_results` 배열을 담은 객체입니다. 그대로 중첩해 보낼 수 있습니다. 샘플의 `review_id`는 문자열이고, 집계의 `course_id`와 `professor_id`는 정수입니다. 같은 과목 `101`에 대해 과목 집계의 `section_id`는 `null`, 분반 집계의 `section_id`는 정수 `1`입니다. API는 집계의 식별자를 그대로 반환합니다. 저장소에 MySQL 매핑 자료나 Spring Boot 운영 응답이 없어 식별자 일치 여부와 운영 입력 구조는 실제 자료로 대조해야 합니다.
+
+두 공급 방식 모두 기존 `convert_nlp_response`와 `recommend_ag`를 사용합니다. NLP 점수화가 가능한 축은 현재 A, D, G입니다. B, C, E, F의 추천용 점수는 기존 결측 처리 정책을 따릅니다.
+
+### Spring Boot 호출 예시
+
+아래 예시는 Spring `RestClient`와 Jackson을 사용합니다. `answers`와 `importanceWeights`는 위 계약을 따르는 배열이며, `latestNlpJson`은 Spring Boot가 확보한 집계 JSON 문자열입니다. 파일 공급을 사용할 때는 `nlp_response`를 생략합니다.
+
+```java
+ObjectNode request = objectMapper.createObjectNode();
+request.put("user_id", userId);
+request.set("answers", objectMapper.valueToTree(answers));
+request.set("importance_weights", objectMapper.valueToTree(importanceWeights));
+request.set("nlp_response", objectMapper.readTree(latestNlpJson));
+
+JsonNode result = RestClient.create(aiBaseUrl)
+    .post()
+    .uri("/api/v1/recommend")
+    .contentType(MediaType.APPLICATION_JSON)
+    .body(request)
+    .retrieve()
+    .body(JsonNode.class);
+```
+
+예진님과 `nlp_response` 필드명 및 채택 여부, 생략과 `null`일 때의 파일 공급, 두 배열을 포함한 운영 집계 스키마를 확정합니다. MySQL 강의 키와 NLP 과목·분반 식별자의 대응 및 변환 책임, 최종 설문·중요도 문항 ID도 확인합니다. Spring Boot의 `section_id: null`, 빈 추천 배열, 422 및 503 응답 처리도 함께 확인합니다.
+
+## Render 배포 설정
+
+Render에서 Python Web Service를 만들고 저장소 루트를 사용합니다.
+
+| 항목 | 설정 |
+| --- | --- |
+| Runtime | Python 3. `.python-version`으로 3.12 계열 선택 |
+| Build Command | `python -m pip install -r requirements.txt` |
+| Start Command | `python -m uvicorn recommendation.api:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+
+| 환경 변수 | 설정 |
+| --- | --- |
+| `PORT` | Render 제공 값을 사용합니다. |
+| `RECOMMENDATION_TOP_N` | 선택. 양의 정수이며 기본값은 `5`입니다. |
+| `RECOMMENDATION_NLP_JSON_PATH` | 파일 공급을 사용하는 경우 필요합니다. Render에서 읽을 수 있는 운영 JSON 경로를 지정합니다. 예를 들어 Secret File이 `nlp_response.json`이면 `/etc/secrets/nlp_response.json`입니다. |
+
+`/health`는 프로세스 응답을 확인합니다. 요청에 NLP 객체가 없고 파일 경로도 설정되지 않은 경우 추천 API는 `503 {"detail":"Course data source is not configured"}`를 반환합니다. 가상환경, `.env`, 인증 파일과 운영 집계 파일은 Git 외부에서 관리합니다.
+
+[Render FastAPI 배포](https://render.com/docs/deploy-fastapi) · [Python 버전](https://render.com/docs/python-version) · [환경 변수와 Secret Files](https://render.com/docs/configure-environment-variables)

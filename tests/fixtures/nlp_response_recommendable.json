@@ -1,0 +1,198 @@
+{
+  "message": "Synthetic NLP response for local recommendation testing.",
+  "analysis_results": [
+    {
+      "review_id": "synthetic_901",
+      "features": [
+        {
+          "category": "participation",
+          "feature": "discussion",
+          "status": "present",
+          "frequency": "high",
+          "value": null,
+          "count": null,
+          "evidence": null
+        },
+        {
+          "category": "class_method",
+          "feature": "class_style",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "mixed",
+          "count": null,
+          "evidence": null
+        },
+        {
+          "category": "class_method",
+          "feature": "class_structure",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "structured",
+          "count": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic_902",
+      "features": [
+        {
+          "category": "participation",
+          "feature": "discussion",
+          "status": "present",
+          "frequency": "low",
+          "value": null,
+          "count": null,
+          "evidence": null
+        },
+        {
+          "category": "class_method",
+          "feature": "class_style",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "theory",
+          "count": null,
+          "evidence": null
+        },
+        {
+          "category": "class_method",
+          "feature": "class_structure",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "structured",
+          "count": null,
+          "evidence": null
+        }
+      ]
+    }
+  ],
+  "aggregated_results": [
+    {
+      "analysis_scope": "section",
+      "course_id": 901,
+      "section_id": 1,
+      "professor_id": 91,
+      "review_count": 1,
+      "analyzed_review_count": 1,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "features": {
+        "discussion": {
+          "category": "participation",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "value_distribution": {}
+        },
+        "class_style": {
+          "category": "class_method",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "mixed": 1
+          }
+        },
+        "class_structure": {
+          "category": "class_method",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "structured": 1
+          }
+        }
+      }
+    },
+    {
+      "analysis_scope": "section",
+      "course_id": 902,
+      "section_id": 2,
+      "professor_id": 92,
+      "review_count": 1,
+      "analyzed_review_count": 1,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "features": {
+        "discussion": {
+          "category": "participation",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 1,
+            "unknown": 0
+          },
+          "value_distribution": {}
+        },
+        "class_style": {
+          "category": "class_method",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "theory": 1
+          }
+        },
+        "class_structure": {
+          "category": "class_method",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "structured": 1
+          }
+        }
+      }
+    }
+  ],
+  "correction_logs": []
+}
