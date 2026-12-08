@@ -43,9 +43,9 @@ FEATURE_VALUES = {
     "student_care": ["considerate", "insufficient", "mixed"],
     "question_response": ["active", "insufficient", "mixed"],
     "feedback": ["provided", "not_provided", "mixed"],
-    "class_style": ["theory", "practical", "mixed"],
+    "class_style": ["theory", "practice", "mixed"],
     "class_structure": ["free", "structured", "mixed"],
-    "difficulty": ["easy", "medium", "hard"],
+    "difficulty": ["easy", "medium", "hard", "mixed"],
     "workload": ["low", "medium", "high"],
     "pace": ["slow", "medium", "fast"]
 }
@@ -152,7 +152,7 @@ instructions = """
   - 조별 과제와 혼동하지 않는다.
 - group_activity: category=collaboration, 조별 실습·조별 활동
   - 조별 실습이나 조별 활동이 명시되면 value=activity로 추출한다.
-  - '실습 활동'이라는 표현은 class_style이 아닌 group_activity로 분류한다.
+  - '조별 실습'은 group_activity로, 실습 중심의 수업 방식은 class_style의 practice로 분류한다.
   - value는 activity만 사용하며 practical은 사용하지 않는다.
 - feedback: category=instructor, 교수자의 과제·학습 피드백
   - 피드백 제공은 평가 방식(assessment)이 아닌 교수자의 지도 및 소통 특성이다.
@@ -177,7 +177,7 @@ instructions = """
   - 과제의 난이도, 요구 수준, 부담감만 언급된 경우에는 추출하지 않는다.
   - 과제량이 많으면 value=high, 적으면 value=low로 추출한다.
 - pace: 진도 속도
-- class_style: 이론 중심/실습 중심 수업 방식
+- class_style: 이론 중심은 value=theory, 실습 중심은 value=practice, 이론과 실습 병행은 value=mixed로 추출한다. practical은 사용하지 않는다.
 - professor_kindness: 교수자의 친절도
 - question_response: 질문에 대한 응답
   - value=active: 응답이 적극적이거나 충분하다고 명시된 경우

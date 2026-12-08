@@ -1,10 +1,10 @@
-﻿{
+{
   "reviews": [
     {
       "review_id": "review_001",
       "course_id": 101,
       "section_id": 1,
-      "instructor_id": 15,
+      "professor_id": 15,
       "content": "교수님이 질문에 적극적으로 답변해 주시고 개인 발표가 있어요.",
       "review_date": null,
       "source": "synthetic"
@@ -12,9 +12,108 @@
     {
       "review_id": "review_002",
       "course_id": 101,
-      "section_id": null,
-      "instructor_id": 15,
+      "section_id": 1,
+      "professor_id": 15,
       "content": "시험 난이도가 높고 과제량도 많은 편입니다.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_003",
+      "course_id": 101,
+      "section_id": 1,
+      "content": "교수님이 학생들의 개인 사정을 잘 배려해 주시고 과제에 대한 피드백도 자세하게 해 주십니다.",
+      "review_date": null,
+      "source": "synthetic",
+      "professor_id": 15
+    },
+    {
+      "review_id": "review_004",
+      "course_id": 101,
+      "section_id": 1,
+      "content": "수업 중 조별 실습 활동을 자주 진행합니다. 다만 교수님은 학생들의 질문에 충분히 답변해 주시지 않는 편입니다.",
+      "review_date": null,
+      "source": "synthetic",
+      "professor_id": 15
+    },
+    {
+      "review_id": "review_005",
+      "course_id": 102,
+      "section_id": 1,
+      "content": "강의 내용 자체는 어렵지 않지만 과제에서 요구하는 수준이 높아 부담스럽습니다.",
+      "review_date": null,
+      "source": "synthetic",
+      "professor_id": 16
+    },
+    {
+      "review_id": "review_006",
+      "course_id": 102,
+      "section_id": 1,
+      "content": "교수님이 과제 피드백을 제공하기는 하지만 구체적인 설명은 부족합니다. 학생들의 의견도 잘 반영하지 않으십니다.",
+      "review_date": null,
+      "source": "synthetic",
+      "professor_id": 16
+    },
+    {
+      "review_id": "review_007",
+      "course_id": 102,
+      "section_id": null,
+      "content": "조별 활동과 개인 과제가 모두 있습니다. 수업 내용은 전반적으로 쉬운 편이지만 시험은 어렵습니다.",
+      "review_date": null,
+      "source": "synthetic",
+      "professor_id": 16
+    },
+        {
+      "review_id": "review_008",
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 15,
+      "content": "교수님은 친절하실 때도 있지만 가끔 불친절하게 대하십니다.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_009",
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 15,
+      "content": "학기 말 팀 프로젝트를 진행하고 매주 조별 과제를 제출합니다.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_010",
+      "course_id": 102,
+      "section_id": 1,
+      "professor_id": 16,
+      "content": "중간고사와 기말고사는 없고 매주 온라인 퀴즈를 봅니다.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_011",
+      "course_id": 102,
+      "section_id": 1,
+      "professor_id": 16,
+      "content": "이론 설명 위주로 수업하며 진도는 빠른 편입니다.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_012",
+      "course_id": 102,
+      "section_id": 1,
+      "professor_id": 16,
+      "content": "정해진 교재나 순서 없이 학생들이 원하는 주제로 자유롭게 수업을 진행합니다.",
+      "review_date": null,
+      "source": "synthetic"
+    },
+    {
+      "review_id": "review_013",
+      "course_id": 102,
+      "section_id": 1,
+      "professor_id": 16,
+      "content": "수업이 괜찮았고 전반적으로 무난했습니다.",
       "review_date": null,
       "source": "synthetic"
     }
