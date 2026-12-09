@@ -154,8 +154,8 @@ class CourseFeaturesTests(unittest.TestCase):
         ):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 convert_nlp_response(dict(self.response, aggregated_results=[dict(aggregate, **{key: value})]))
-        del aggregate["professor_id"]
-        with self.assertRaisesRegex(ValueError, "professor_id is missing"):
+        del aggregate["section_id"]
+        with self.assertRaisesRegex(ValueError, "section_id is missing"):
             convert_nlp_response(self.response)
 
     def test_invalid_nested_types(self):

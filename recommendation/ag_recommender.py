@@ -10,6 +10,14 @@ NO_AVOID_ITEM = "없음"
 REASON_THRESHOLD = 80
 CAUTION_THRESHOLD = 50
 MAX_EXPLANATIONS = 3
+AVOIDANCE_LABELS = {
+    "PRESENTATION": "발표",
+    "TEAM_PROJECT": "팀 프로젝트",
+    "WEEKLY_ASSIGNMENT": "주기적 과제",
+    "EXAM_HEAVY": "시험 부담",
+    "STRICT_ATTENDANCE": "엄격한 출석 관리",
+}
+MAX_AVOIDANCE_PENALTY = 30
 
 
 def _ratings(values, label, *, nullable=False):
@@ -32,6 +40,9 @@ def _identity(candidate):
         raise ValueError("analysis_scope must be course or section")
     identity = {"analysis_scope": scope}
     for key in ("course_id", "section_id", "professor_id"):
+        if key == "professor_id" and candidate.get(key) is None:
+            identity[key] = None
+            continue
         if key not in candidate:
             raise ValueError(f"candidate.{key} is missing")
         value = candidate[key]
@@ -162,6 +173,22 @@ def _explanations(fits, importance):
     return reasons[:MAX_EXPLANATIONS], cautions[:MAX_EXPLANATIONS]
 
 
+def _review_penalty(counts, selected_items, cautions):
+    total = Fraction(0)
+    for item in selected_items:
+        count = counts.get(item)
+        if item not in AVOIDANCE_LABELS or not count:
+            continue
+        points = Fraction(15) if count >= 5 else Fraction(15, 2)
+        total += points
+        cautions.append(
+            f"{AVOIDANCE_LABELS[item]} 회피 항목: 관련 후기 {count}건 (항목별 감점 {float(points):g}점)."
+        )
+    if total > MAX_AVOIDANCE_PENALTY:
+        cautions.append(f"회피 항목 합산 감점은 최대 {MAX_AVOIDANCE_PENALTY}점까지 적용됩니다.")
+    return min(total, MAX_AVOIDANCE_PENALTY)
+
+
 def recommend_ag(
     student, weights, candidates, *, top_n=None, avoid_items=None, avoid_catalog=None, avoid_policy=None
 ):
@@ -171,6 +198,7 @@ def recommend_ag(
     Flagged sections and candidates without usable dimensions are unranked.
     Pass five option IDs in avoid_catalog to enable specific selections.
     Rules match known course scores against inclusive min_score/max_score bounds.
+    Without an explicit policy, supported avoidance codes use the NLP review counts.
     """
     student_scores = _ratings(student, "student")
     importance = _ratings(weights, "weights")
@@ -227,6 +255,8 @@ def recommend_ag(
             result["data_coverage"] = float(result["data_coverage"])
             excluded.append(result)
             continue
+        if selected_items and avoid_policy is None:
+            penalty = _review_penalty(candidate.get("avoidance_counts", {}), selected_items, result["cautions"])
         result["match_score"] = max(Fraction(0), weighted_fit / compared_weight - penalty)
         recommendations.append(result)
 

@@ -33,6 +33,8 @@ python -m uvicorn recommendation.api:app --host 127.0.0.1 --port 8000
 
 샘플 경로 설정은 로컬 개발용입니다. 운영에서는 실제 NLP 집계 JSON 파일 경로를 지정하거나 Spring Boot 요청에 집계 데이터를 포함합니다.
 
+NLP 분석 서버는 `OPENAI_API_KEY`를 환경이나 `.env`에 설정한 뒤 `python -m uvicorn review_analysis.api:app --host 127.0.0.1 --port 8001`로 실행합니다. 분석기 자체 검증은 `python -m review_analysis.course_review_analyzer`로 실행하며 OpenAI 호출 없이 분석 결과의 형식을 검사합니다.
+
 | 경로 | 용도 |
 | --- | --- |
 | [GET /health](http://127.0.0.1:8000/health) | 프로세스 응답 확인. `{"status":"ok"}` 반환 |
@@ -54,13 +56,27 @@ python -m uvicorn recommendation.api:app --host 127.0.0.1 --port 8000
 
 배열의 순서는 자유입니다. 문자열, 불리언, 소수 표현은 정수 필드에서 거부됩니다.
 
-`avoidances`를 생략하거나 빈 배열을 보내면 기존 추천 결과를 반환합니다. 현재는 유효한 코드도 입력 검증에만 사용하므로 점수·순위·`cautions`는 기존과 동일합니다. 중복, 미지원 코드, `null` 또는 배열이 아닌 값은 HTTP 422를 반환합니다. 감점 적용에는 NLP 항목별 판정 기준과 과목·분반별 고유 관련 후기 수 계약이 필요합니다.
+`avoidances`를 생략하거나 빈 배열을 보내면 기존 추천 결과를 반환합니다. 중복, 미지원 코드, `null` 또는 배열이 아닌 값은 HTTP 422를 반환합니다.
+
+### 회피 항목 감점
+
+기존 A~G 가중 적합도를 계산한 뒤, 선택한 회피 항목의 NLP 관련 후기 수를 기준으로 아래 감점을 적용합니다.
+
+| 관련 후기 수 | 항목별 감점 |
+| --- | ---: |
+| 0건, `null`, 누락 | 0점 |
+| 1~4건 | 7.5점 |
+| 5건 이상 | 15점 |
+
+항목별 감점을 합산해 최대 30점을 빼고 최종 점수의 하한을 0점으로 적용한 뒤 순위를 정합니다. 감점만으로 후보를 제외하지 않습니다. `cautions`에는 관련 후기 수와 항목별 감점을 한국어로 표시합니다. 합계가 30점을 넘으면 상한 안내를 추가하고 해당 항목을 모두 표시합니다.
 
 임시 매핑은 설문 1~4번을 A1~A4, 5~8번을 B1~B4, 같은 방식으로 25~28번을 G1~G4에 연결합니다.
 중요도 1~7번은 W-A~W-G에 연결합니다. 최종 설문 문항표와 대조 후 두 매핑 상수를 확정해야 합니다.
 Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `score_preferences`가 역채점합니다.
 
 ### 전체 요청 예시
+
+파일 공급을 사용하는 요청 예시입니다. 요청마다 NLP 데이터를 보낼 경우 아래 객체에 `nlp_response`를 추가합니다.
 
 ```json
 {
@@ -93,26 +109,37 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
 
 ### HTTP 200 응답 예시
 
-아래는 점수가 산출된 분반이 있을 때의 응답 예시입니다.
+위 요청으로 [감점 테스트 fixture](tests/fixtures/nlp_response_avoidance_boundaries.json)를 조회한 예시입니다. 1분반은 발표 후기 1건과 팀 프로젝트 후기 4건으로 75점에서 60점이 되어 2순위로 내려갑니다.
 
 ```json
 {
   "recommendations": [
     {
-      "course_id": 12,
-      "section_id": 3,
+      "course_id": 1209,
+      "section_id": 2,
       "rank": 1,
-      "match_score": 95.2,
-      "reason": "A 성향이 학생 성향과 잘 맞습니다 (적합도 100점).",
+      "match_score": 62.5,
+      "reason": "",
       "cautions": []
+    },
+    {
+      "course_id": 1209,
+      "section_id": 1,
+      "rank": 2,
+      "match_score": 60.0,
+      "reason": "",
+      "cautions": [
+        "발표 회피 항목: 관련 후기 1건 (항목별 감점 7.5점).",
+        "팀 프로젝트 회피 항목: 관련 후기 4건 (항목별 감점 7.5점)."
+      ]
     }
   ]
 }
 ```
 
 - `course_id`와 `section_id`는 정수입니다. 해당 강의에 분반 집계가 없고 강의 집계가 순위에 오른 경우 `section_id`는 `null`입니다.
-- `rank`는 1부터 시작합니다. `match_score`는 기존 알고리즘의 0~100 점수를 그대로 반환합니다.
-- `reason`은 기존 추천 이유를 공백으로 합친 문자열입니다. 이유가 없으면 빈 문자열입니다. `cautions`는 기존 주의사항 문자열 배열입니다.
+- `rank`는 1부터 시작합니다. `match_score`는 회피 감점을 반영한 0~100 점수입니다.
+- `reason`은 기존 추천 이유를 공백으로 합친 문자열입니다. 이유가 없으면 빈 문자열입니다. `cautions`는 성향 차이와 회피 감점 이유를 담는 문자열 배열입니다.
 - `RECOMMENDATION_TOP_N`은 양의 정수이며 기본값은 5입니다. 순위를 산출한 후보가 적으면 그 수만큼 반환합니다.
 - 기존 `insufficient_data` 분류에 들어간 후보는 응답 배열에서 제외합니다. 분반 집계가 있는 강의는 기존 분반 우선 정책을 따르므로, 분반 데이터가 부족해도 같은 강의의 강의 집계로 대체하지 않습니다. 추천 가능한 후보가 없으면 `200 {"recommendations":[]}`을 반환합니다. 저장소의 원본 샘플도 이 경우에 해당합니다.
 - 필수 입력 누락, 설문 ID 중복, 범위 오류, 잘못된 요청 집계는 HTTP 422와 `detail` 오류 배열로 반환합니다. 파일 공급 경로 미설정, 읽기 실패, 잘못된 파일 집계는 HTTP 503과 `{"detail":"..."}`을 반환합니다.
@@ -121,9 +148,11 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
 
 요청에 `nlp_response` 객체가 있으면 해당 요청에서만 사용합니다. 유효한 빈 집계는 빈 추천 배열을 반환하며, 잘못된 집계는 파일 공급으로 넘어가지 않고 HTTP 422를 반환합니다. 필드가 없거나 `null`이면 `get_nlp_provider`를 통해 `RECOMMENDATION_NLP_JSON_PATH`에 지정된 파일을 요청마다 읽습니다. 운영 기본 데이터 파일은 없습니다.
 
-저장소의 [NLP 응답 샘플](data/samples/nlp_response.json)은 `analysis_results`와 `aggregated_results` 배열을 담은 객체입니다. 그대로 중첩해 보낼 수 있습니다. 샘플의 `review_id`는 문자열이고, 집계의 `course_id`와 `professor_id`는 정수입니다. 같은 과목 `101`에 대해 과목 집계의 `section_id`는 `null`, 분반 집계의 `section_id`는 정수 `1`입니다. API는 집계의 식별자를 그대로 반환합니다. 저장소에 MySQL 매핑 자료나 Spring Boot 운영 응답이 없어 식별자 일치 여부와 운영 입력 구조는 실제 자료로 대조해야 합니다.
+기존 [NLP 응답 샘플](data/samples/nlp_response.json)과 후기 23건을 담은 [최신 NLP 응답 샘플](data/samples/nlp_response_1209.json)은 `analysis_results`와 `aggregated_results` 배열을 담은 객체입니다. 그대로 중첩해 보낼 수 있습니다. `review_id`는 문자열이고, `course_id`는 정수입니다. `section_id`는 과목 집계에서 `null`, 분반 집계에서 정수입니다. `professor_id`는 정수, `null` 또는 생략을 허용합니다. 추천 응답에는 기존과 같이 과목·분반 ID가 포함됩니다. 운영용 식별자 매핑은 실제 MySQL 데이터와 대조해야 합니다.
 
-두 공급 방식 모두 기존 `convert_nlp_response`와 `recommend_ag`를 사용합니다. NLP 점수화가 가능한 축은 현재 A, D, G입니다. B, C, E, F의 추천용 점수는 기존 결측 처리 정책을 따릅니다.
+최신 샘플의 `aggregated_results[*].avoidance_counts`에는 회피 코드를 키로, 해당 과목 또는 분반의 고유 관련 후기 수를 값으로 담습니다. 값은 음이 아닌 정수 또는 `null`입니다. `0`은 관련 없음이 명시된 경우, `null`은 근거가 불명확하거나 없는 경우입니다. 이전 응답처럼 객체가 없거나 일부 키가 누락되어도 사용할 수 있습니다. 추천은 NLP가 집계한 수를 사용하며 분반에 근거가 없을 때 다른 분반이나 과목 집계에서 가져오지 않습니다.
+
+두 공급 방식 모두 `convert_nlp_response`와 `recommend_ag`를 사용합니다. 현재 A는 `discussion`, D는 `class_style`의 `practice` 등 확인된 값, G는 `class_structure`를 기존 규칙으로 점수화합니다. 발표 회피 감점은 `avoidance_counts.PRESENTATION`을 사용합니다. A에 발표까지 포함하려면 발표·토론의 결합 규칙과 동일 후기 중복 제거 기준을 확정해야 합니다. B, C, E, F의 추천용 점수는 기존 결측 처리 정책을 따릅니다.
 
 ### Spring Boot 호출 예시
 
@@ -134,6 +163,7 @@ ObjectNode request = objectMapper.createObjectNode();
 request.put("user_id", userId);
 request.set("answers", objectMapper.valueToTree(answers));
 request.set("importance_weights", objectMapper.valueToTree(importanceWeights));
+request.set("avoidances", objectMapper.valueToTree(java.util.List.of("PRESENTATION", "TEAM_PROJECT")));
 request.set("nlp_response", objectMapper.readTree(latestNlpJson));
 
 JsonNode result = RestClient.create(aiBaseUrl)

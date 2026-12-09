@@ -130,7 +130,9 @@ def _convert_aggregate(aggregate, index):
         "analysis_scope": scope,
         "course_id": _field(aggregate, "course_id", (int,), path),
         "section_id": _field(aggregate, "section_id", section_types, path),
-        "professor_id": _field(aggregate, "professor_id", (int,), path),
+        "professor_id": (
+            _field(aggregate, "professor_id", (int, type(None)), path) if "professor_id" in aggregate else None
+        ),
         "review_count": _count(aggregate, "review_count", path),
         "analyzed_review_count": _count(aggregate, "analyzed_review_count", path),
         "insufficient_data": _field(aggregate, "insufficient_data", (bool,), path),
@@ -148,6 +150,12 @@ def _convert_aggregate(aggregate, index):
 
     result["nlp_scores"] = deepcopy(scores)
     result["raw_features"] = deepcopy(features)
+    if "avoidance_counts" in aggregate:
+        counts = _field(aggregate, "avoidance_counts", (dict,), path)
+        for code, count in counts.items():
+            if count is not None:
+                _count(counts, code, f"{path}.avoidance_counts")
+        result["avoidance_counts"] = counts.copy()
     result["scores"] = dict.fromkeys(DIMENSION_FEATURES)
     result["dimensions"] = {}
     for dimension, source_features in DIMENSION_FEATURES.items():

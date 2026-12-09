@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .ag_recommender import recommend_ag
+from .ag_recommender import AVOIDANCE_LABELS, recommend_ag
 from .course_features import convert_nlp_response
 from .survey_scoring import IMPORTANCE_KEYS, QUESTION_KEYS, score_importance, score_preferences
 
@@ -55,7 +55,10 @@ class RecommendRequest(BaseModel):
     avoidances: list[AvoidanceCode] = Field(
         default_factory=list,
         strict=True,
-        description="Optional avoidance codes. Accepted for input validation only.",
+        description=(
+            "Optional avoidance codes. Matching NLP review counts apply 7.5 points for 1–4 reviews "
+            "or 15 points for 5 or more, capped at 30 total before ranking."
+        ),
         json_schema_extra={"uniqueItems": True},
     )
     nlp_response: dict | None = Field(
@@ -161,7 +164,10 @@ def create_app(*, top_n: int | None = None) -> FastAPI:
         })
 
         candidates = _get_candidates(request.nlp_response, provider)
-        ranked = recommend_ag(student, weights, candidates, top_n=top_n)["recommendations"]
+        ranked = recommend_ag(
+            student, weights, candidates, top_n=top_n,
+            avoid_items=request.avoidances, avoid_catalog=tuple(AVOIDANCE_LABELS),
+        )["recommendations"]
         return RecommendResponse(recommendations=[
             Recommendation(
                 course_id=row["course_id"],

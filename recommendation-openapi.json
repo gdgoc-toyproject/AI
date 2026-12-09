@@ -165,7 +165,7 @@
             "type": "array",
             "uniqueItems": true,
             "title": "Avoidances",
-            "description": "Optional avoidance codes. Accepted for input validation only."
+            "description": "Optional avoidance codes. Matching NLP review counts apply 7.5 points for 1–4 reviews or 15 points for 5 or more, capped at 30 total before ranking."
           },
           "nlp_response": {
             "anyOf": [

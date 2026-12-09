@@ -3,18 +3,23 @@
 import json
 import unittest
 from pathlib import Path
+from typing import get_args
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from recommendation import recommend_ag
-from recommendation.api import create_app, get_nlp_provider
+from recommendation.api import AvoidanceCode, create_app, get_nlp_provider
 from recommendation.course_features import convert_nlp_response, load_course_features
 from recommendation.survey_scoring import score_importance, score_preferences
+from review_analysis.avoidance_aggregator import AVOIDANCE_KEYS
+from review_analysis.course_review_aggregator import aggregate_reviews
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "samples" / "nlp_response.json"
 RECOMMENDABLE_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "nlp_response_recommendable.json"
+AVOIDANCE_FIXTURE = RECOMMENDABLE_FIXTURE.with_name("nlp_response_avoidance_boundaries.json")
+LATEST_SAMPLE = SAMPLE.with_name("nlp_response_1209.json")
 
 
 class RecommendationApiTests(unittest.TestCase):
@@ -40,7 +45,10 @@ class RecommendationApiTests(unittest.TestCase):
     def test_health_and_openapi(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
         self.assertEqual(self.client.get("/docs").status_code, 200)
-        self.assertIn("/api/v1/recommend", self.client.get("/openapi.json").json()["paths"])
+        schema = self.client.get("/openapi.json").json()
+        self.assertIn("/api/v1/recommend", schema["paths"])
+        checked_in = SAMPLE.parents[2] / "recommendation-openapi.json"
+        self.assertEqual(schema, json.loads(checked_in.read_text(encoding="utf-8")))
 
     def test_avoidances_preserve_existing_recommendations(self):
         self.payload["nlp_response"] = json.loads(RECOMMENDABLE_FIXTURE.read_text(encoding="utf-8"))
@@ -66,6 +74,102 @@ class RecommendationApiTests(unittest.TestCase):
                 response = self.post()
                 self.assertEqual(response.status_code, 422, response.text)
                 self.assertEqual(response.json()["detail"][0]["loc"][:2], ["body", "avoidances"])
+
+    def test_review_count_penalty_boundaries(self):
+        self.payload["nlp_response"] = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
+        baseline = self.post().json()["recommendations"]
+        self.assertEqual([(row["section_id"], row["match_score"]) for row in baseline], [(1, 75), (2, 62.5)])
+        self.payload["avoidances"] = []
+        self.assertEqual(self.post().json()["recommendations"], baseline)
+        for code, points in zip(AVOIDANCE_KEYS, (7.5, 7.5, 15, 15, 15), strict=True):
+            with self.subTest(code=code):
+                self.payload["avoidances"] = [code]
+                response = self.post()
+                self.assertEqual(response.status_code, 200, response.text)
+                rows = {row["section_id"]: row for row in response.json()["recommendations"]}
+                self.assertEqual(rows[1]["match_score"], 75 - points)
+                self.assertEqual(len(rows[1]["cautions"]), 1)
+                self.assertIn(f"감점 {points:g}점", rows[1]["cautions"][0])
+                self.assertEqual(rows[2]["match_score"], 62.5)
+                self.assertEqual(rows[2]["cautions"], [])
+
+    def test_combined_penalties_rerank_and_keep_all_cautions_at_cap(self):
+        self.payload["nlp_response"] = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
+        self.payload["avoidances"] = ["PRESENTATION", "TEAM_PROJECT"]
+        rows = self.post().json()["recommendations"]
+        self.assertEqual([(row["section_id"], row["match_score"]) for row in rows], [(2, 62.5), (1, 60)])
+        self.assertIn("발표 회피 항목: 관련 후기 1건 (항목별 감점 7.5점).", rows[1]["cautions"])
+
+        self.payload["avoidances"] = list(AVOIDANCE_KEYS)
+        rows = self.post().json()["recommendations"]
+        self.assertEqual([(row["section_id"], row["match_score"]) for row in rows], [(2, 62.5), (1, 45)])
+        for caution, label in zip(rows[1]["cautions"], (
+            "발표", "팀 프로젝트", "주기적 과제", "시험 부담", "엄격한 출석 관리", "회피 항목 합산",
+        ), strict=True):
+            self.assertTrue(caution.startswith(label), caution)
+        self.assertIn("최대 30점", rows[1]["cautions"][-1])
+
+        for answer in self.payload["answers"]:
+            answer["answer"] = 6 - answer["answer"]
+        rows = {row["section_id"]: row for row in self.post().json()["recommendations"]}
+        self.assertEqual(rows[1]["match_score"], 0)
+
+    def test_section_does_not_borrow_avoidance_counts_and_flagged_section_stays_unranked(self):
+        nlp = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
+        first, second = nlp["aggregated_results"]
+        nlp["aggregated_results"].append(dict(first, analysis_scope="course", section_id=None))
+        first["insufficient_data"] = True
+        del second["avoidance_counts"]
+        self.payload.update(nlp_response=nlp, avoidances=list(AVOIDANCE_KEYS))
+        rows = self.post().json()["recommendations"]
+        self.assertEqual([(row["section_id"], row["match_score"], row["cautions"]) for row in rows],
+                         [(2, 62.5, [])])
+
+    def test_optional_professor_id_and_invalid_aggregate_fields(self):
+        self.payload["nlp_response"] = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
+        baseline = self.post().json()
+        first, second = self.payload["nlp_response"]["aggregated_results"]
+        first["professor_id"] = None
+        del second["professor_id"]
+        response = self.post()
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), baseline)
+        for field, invalid in (
+            ("professor_id", "15"), ("professor_id", True), ("course_id", None), ("section_id", None),
+            ("avoidance_counts", []), ("avoidance_counts", {"PRESENTATION": True}),
+            ("avoidance_counts", {"PRESENTATION": -1}), ("avoidance_counts", {"PRESENTATION": 1.5}),
+        ):
+            with self.subTest(field=field, invalid=invalid), patch.dict(first, {field: invalid}):
+                response = self.post()
+                self.assertEqual(response.status_code, 422, response.text)
+                self.assertIn(field, response.json()["detail"][0]["msg"])
+        for field in ("course_id", "section_id"):
+            with self.subTest(missing=field), patch.dict(first):
+                del first[field]
+                self.assertEqual(self.post().status_code, 422)
+
+    def test_latest_sample_and_synthetic_reviews_reach_the_recommender(self):
+        nlp = json.loads(LATEST_SAMPLE.read_text(encoding="utf-8-sig"))
+        reviews_path = SAMPLE.parents[2] / "review_analysis" / "synthetic_reviews.json"
+        reviews = json.loads(reviews_path.read_text(encoding="utf-8-sig"))["reviews"]
+        self.assertEqual(len(reviews), 23)
+        self.assertEqual(len(nlp["analysis_results"]), 23)
+        self.assertEqual(set(get_args(AvoidanceCode)), set(AVOIDANCE_KEYS))
+        replayed = aggregate_reviews(reviews, {"results": nlp["analysis_results"]})
+        self.assertEqual(replayed["results"], nlp["aggregated_results"])
+
+        converted = convert_nlp_response(nlp)
+        sections = {(row["course_id"], row["section_id"]): row for row in converted["preferred_results"]}
+        self.assertEqual(sections[(103, 1)]["avoidance_counts"], dict.fromkeys(AVOIDANCE_KEYS, 1))
+        self.assertEqual(sections[(103, 2)]["avoidance_counts"], dict.fromkeys(AVOIDANCE_KEYS, 0))
+        self.assertIn("presentation", sections[(103, 1)]["raw_features"])
+        self.assertIsNone(sections[(103, 1)]["scores"]["A"])
+        self.assertEqual(sections[(103, 2)]["scores"]["D"], 5)
+        self.payload.update(nlp_response=nlp, avoidances=list(AVOIDANCE_KEYS))
+        response = self.post()
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual([(row["course_id"], row["section_id"], row["match_score"])
+                         for row in response.json()["recommendations"]], [(103, 2, 75), (102, 1, 25)])
 
     def test_ranked_sections_match_existing_algorithm(self):
         course = self.nlp["aggregated_results"][0]
