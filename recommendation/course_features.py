@@ -5,10 +5,13 @@ import math
 from copy import deepcopy
 
 
-# Only connect features observed in the supplied response.
 DIMENSION_FEATURES = {
-    "A": (("participation", "discussion"),),
-    "B": (("collaboration", "group_activity"),),
+    "A": (("participation", "presentation"), ("participation", "discussion")),
+    "B": (
+        ("collaboration", "team_project"),
+        ("collaboration", "group_assignment"),
+        ("collaboration", "group_activity"),
+    ),
     "C": (),
     "D": (("class_method", "class_style"),),
     "E": (("instructor", "question_response"), ("instructor", "feedback")),
@@ -18,11 +21,8 @@ DIMENSION_FEATURES = {
 
 # MVP policies are keyed by dimension. A rule is used only with a source
 # registered for that dimension in DIMENSION_FEATURES.
+ACTIVITY_FREQUENCY_RULES = {"frequency_distribution": {"low": 2, "medium": 3, "high": 5}}
 SCORE_RULES = {
-    "A": {
-        "absent_count": 1,
-        "frequency_distribution": {"low": 2, "medium": 3, "high": 4},
-    },
     "D": {"value_distribution": {"theory": 1, "mixed": 3, "practice": 5}},
     "F": {"frequency_distribution": {"low": 1, "medium": 3, "high": 5}},
     "G": {"value_distribution": {"free": 1, "structured": 5}},
@@ -118,6 +118,32 @@ def _score_evidence(features, sources, rules):
     return evidence
 
 
+def _weighted_score(evidence):
+    return sum(item["score"] * item["count"] for item in evidence) / sum(
+        item["count"] for item in evidence
+    )
+
+
+def _activity_score(features, sources, expected_count):
+    scored = []
+    for name in sources:
+        evidence = _score_evidence(features, (name,), ACTIVITY_FREQUENCY_RULES)
+        if evidence:
+            scored.append((_weighted_score(evidence), evidence))
+    if scored:
+        return max(scored, key=lambda item: item[0])
+
+    # Absence has frequency "unknown" in the NLP contract. Use the status
+    # counts to distinguish explicit absence from unresolved mentions.
+    if len(sources) == expected_count and all(
+        features[name]["present_count"] == 0
+        and 0 < features[name]["absent_count"] == features[name]["mention_count"]
+        for name in sources
+    ):
+        return 1, _score_evidence(features, sources, {"absent_count": 1})
+    return None, []
+
+
 def _convert_aggregate(aggregate, index):
     path = f"aggregated_results[{index}]"
     if not isinstance(aggregate, dict):
@@ -169,18 +195,26 @@ def _convert_aggregate(aggregate, index):
                 "mentions_per_review": mentions / result["review_count"] if result["review_count"] else None,
                 "mentions_per_analyzed_review": mentions / analyzed_count if analyzed_count else None,
             }
-        evidence = _score_evidence(features, sources, SCORE_RULES.get(dimension, {}))
+        if result["insufficient_data"]:
+            score, evidence = None, []
+        elif dimension in ("A", "B"):
+            score, evidence = _activity_score(features, sources, len(source_features))
+        else:
+            evidence = _score_evidence(features, sources, SCORE_RULES.get(dimension, {}))
+            score = _weighted_score(evidence) if evidence else None
         if result["insufficient_data"]:
             status = "insufficient_data"
             reason = "aggregate_flagged_insufficient_data"
-        elif evidence:
-            count = sum(item["count"] for item in evidence)
-            result["scores"][dimension] = sum(item["score"] * item["count"] for item in evidence) / count
+        elif score is not None:
+            result["scores"][dimension] = score
             status = "scored"
             reason = None
         elif sources:
             status = "conversion_rule_required"
-            reason = "no_scorable_labels" if dimension in SCORE_RULES else "no_confirmed_conversion_rule"
+            reason = (
+                "no_scorable_labels" if dimension in ("A", "B") or dimension in SCORE_RULES
+                else "no_confirmed_conversion_rule"
+            )
         else:
             status = "no_evidence"
             reason = "no_mapped_feature_statistics"

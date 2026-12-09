@@ -76,7 +76,7 @@ class CourseFeaturesTests(unittest.TestCase):
         self.assertEqual(course["nlp_scores"], dict.fromkeys("ABCDEFG"))
         self.assertEqual(
             course["scores"],
-            {"A": 4.0, "B": None, "C": None, "D": 2.0, "E": None, "F": None, "G": 11 / 3},
+            {"A": 5.0, "B": None, "C": None, "D": 2.0, "E": None, "F": None, "G": 11 / 3},
         )
         self.assertEqual(course["dimensions"]["D"]["score_evidence"], [
             {"feature": "class_style", "field": "value_distribution", "label": "theory", "count": 1, "score": 1},
@@ -85,17 +85,17 @@ class CourseFeaturesTests(unittest.TestCase):
         self.assertEqual(course["raw_features"]["class_structure"]["value_distribution"],
                          {"structured": 2, "free": 1})
 
-    def test_frequency_average_counts_explicit_absence_and_excludes_unknown(self):
+    def test_frequency_average_excludes_absence_and_unknown(self):
         aggregate = self.response["aggregated_results"][0]
         aggregate["review_count"] = aggregate["analyzed_review_count"] = 8
         stats = aggregate["features"]["discussion"]
         stats.update(mention_count=8, present_count=6, absent_count=2)
         stats["frequency_distribution"] = {"low": 1, "medium": 2, "high": 1, "unknown": 4}
         course, = convert_nlp_response(self.response)["course_results"]
-        self.assertEqual(course["scores"]["A"], (2 * 1 + 1 * 2 + 2 * 3 + 1 * 4) / 6)
+        self.assertEqual(course["scores"]["A"], (1 * 2 + 2 * 3 + 1 * 5) / 4)
         self.assertEqual(
             {item["label"]: item["count"] for item in course["dimensions"]["A"]["score_evidence"]},
-            {"absent": 2, "low": 1, "medium": 2, "high": 1},
+            {"low": 1, "medium": 2, "high": 1},
         )
 
     def test_unknown_and_unconfirmed_labels_never_supply_a_score(self):
@@ -108,8 +108,75 @@ class CourseFeaturesTests(unittest.TestCase):
                 self.assertIsNone(course["scores"][dimension])
                 self.assertEqual(course["dimensions"][dimension]["score_evidence"], [])
         self.assertEqual(course["dimensions"]["A"]["score_unavailable_reason"], "no_scorable_labels")
-        self.assertEqual(course["dimensions"]["B"]["score_unavailable_reason"], "no_confirmed_conversion_rule")
+        self.assertEqual(course["dimensions"]["B"]["score_unavailable_reason"], "no_scorable_labels")
         self.assertEqual(course["dimensions"]["F"]["score_unavailable_reason"], "no_mapped_feature_statistics")
+
+    def test_activity_mappings_and_frequency_points(self):
+        for dimension, category, names in (
+            ("A", "participation", ("presentation", "discussion")),
+            ("B", "collaboration", ("team_project", "group_assignment", "group_activity")),
+        ):
+            for name in names:
+                for label, score in (("low", 2), ("medium", 3), ("high", 5), ("unknown", None)):
+                    with self.subTest(name=name, label=label):
+                        stats = {
+                            "category": category, "mention_count": 3, "present_count": 3,
+                            "absent_count": 0, "frequency_distribution": {label: 3},
+                            "value_distribution": {},
+                        }
+                        self.response["aggregated_results"][0]["features"] = {name: stats}
+                        course, = convert_nlp_response(self.response)["course_results"]
+                        self.assertEqual(course["scores"][dimension], score)
+                        stats["category"] = "difficulty"
+                        course, = convert_nlp_response(self.response)["course_results"]
+                        self.assertIsNone(course["scores"][dimension])
+
+    def test_activity_dimension_uses_highest_independent_feature_average(self):
+        aggregate = self.response["aggregated_results"][0]
+        aggregate["features"] = {
+            name: {
+                "category": "collaboration", "mention_count": 2, "present_count": 2,
+                "absent_count": 0, "frequency_distribution": distribution,
+                "value_distribution": {},
+            }
+            for name, distribution in (
+                ("team_project", {"medium": 1, "high": 1}),
+                ("group_assignment", {"low": 2}),
+                ("group_activity", {"medium": 2}),
+            )
+        }
+        course, = convert_nlp_response(self.response)["course_results"]
+        self.assertEqual(course["scores"]["B"], 4)
+        self.assertEqual(
+            {item["feature"] for item in course["dimensions"]["B"]["score_evidence"]},
+            {"team_project"},
+        )
+
+    def test_activity_absence_requires_explicit_absence_of_all_features(self):
+        for dimension, category, names in (
+            ("A", "participation", ("presentation", "discussion")),
+            ("B", "collaboration", ("team_project", "group_assignment", "group_activity")),
+        ):
+            absent = {
+                "category": category, "mention_count": 1, "present_count": 0,
+                "absent_count": 1, "frequency_distribution": {"unknown": 1},
+                "value_distribution": {},
+            }
+            for last, expected in (
+                (absent, 1),
+                (None, None),
+                (dict(absent, absent_count=0), None),
+                (dict(absent, absent_count=0, present_count=1), None),
+                (dict(absent, mention_count=2, frequency_distribution={"unknown": 2}), None),
+                (dict(absent, mention_count=2, present_count=1, frequency_distribution={"unknown": 2}), None),
+            ):
+                with self.subTest(dimension=dimension, last=last):
+                    features = dict.fromkeys(names[:-1], absent)
+                    if last is not None:
+                        features[names[-1]] = last
+                    self.response["aggregated_results"][0]["features"] = features
+                    course, = convert_nlp_response(self.response)["course_results"]
+                    self.assertEqual(course["scores"][dimension], expected)
 
     def test_unflagged_section_uses_its_own_practice_distribution(self):
         section = self.response["aggregated_results"][1]

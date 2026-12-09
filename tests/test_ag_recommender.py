@@ -113,7 +113,7 @@ class AGRecommenderTests(unittest.TestCase):
         course, = recommend_ag(student, weights, converted["course_results"])["recommendations"]
         self.assertEqual((course["analysis_scope"], course["section_id"]), ("course", None))
         self.assertAlmostEqual(course["data_coverage"], 3 / 7)
-        self.assertAlmostEqual(course["match_score"], 700 / 9)
+        self.assertAlmostEqual(course["match_score"], 625 / 9)
 
     def test_invalid_scores_are_rejected(self):
         candidate = _section(1, self.student.copy())

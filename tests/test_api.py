@@ -20,6 +20,7 @@ SAMPLE = Path(__file__).resolve().parents[1] / "data" / "samples" / "nlp_respons
 RECOMMENDABLE_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "nlp_response_recommendable.json"
 AVOIDANCE_FIXTURE = RECOMMENDABLE_FIXTURE.with_name("nlp_response_avoidance_boundaries.json")
 LATEST_SAMPLE = SAMPLE.with_name("nlp_response_1209.json")
+COURSE_101_SAMPLE = SAMPLE.with_name("nlp_response_course101.json")
 
 
 class RecommendationApiTests(unittest.TestCase):
@@ -49,6 +50,46 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertIn("/api/v1/recommend", schema["paths"])
         checked_in = SAMPLE.parents[2] / "recommendation-openapi.json"
         self.assertEqual(schema, json.loads(checked_in.read_text(encoding="utf-8")))
+
+    def test_course_101_aggregate_sample_through_http(self):
+        aggregate_sample = json.loads(COURSE_101_SAMPLE.read_text(encoding="utf-8-sig"))
+        self.assertNotIn("analysis_results", aggregate_sample)
+        self.payload["nlp_response"] = aggregate_sample
+        invalid = self.post()
+        self.assertEqual(invalid.status_code, 422)
+        self.assertIn("analysis_results", invalid.json()["detail"][0]["msg"])
+
+        # Provide the required envelope without inventing any review-level records.
+        self.payload["nlp_response"] = dict(aggregate_sample, analysis_results=[])
+        preferred, = convert_nlp_response(self.payload["nlp_response"])["preferred_results"]
+        self.assertFalse(preferred["insufficient_data"])
+        self.assertEqual(preferred["analyzed_review_count"], 6)
+        self.assertEqual(preferred["scores"], dict.fromkeys("ABCDEFG") | {"B": 5})
+        features = preferred["raw_features"]
+        self.assertEqual(features["group_activity"]["frequency_distribution"]["high"], 1)
+        section = next(row for row in aggregate_sample["aggregated_results"] if row["section_id"] == 1)
+        activity_only, = convert_nlp_response({
+            "analysis_results": [],
+            "aggregated_results": [dict(section, features={"group_activity": features["group_activity"]})],
+        })["preferred_results"]
+        self.assertEqual(activity_only["scores"]["B"], 5)
+
+        for codes, score, labels in (
+            ([], 75, ()),
+            (["TEAM_PROJECT"], 67.5, ("팀 프로젝트",)),
+            (["WEEKLY_ASSIGNMENT"], 67.5, ("주기적 과제",)),
+            (["TEAM_PROJECT", "WEEKLY_ASSIGNMENT"], 60, ("팀 프로젝트", "주기적 과제")),
+        ):
+            with self.subTest(codes=codes):
+                self.payload["avoidances"] = codes
+                response = self.post()
+                self.assertEqual(response.status_code, 200, response.text)
+                row, = response.json()["recommendations"]
+                self.assertEqual((row["course_id"], row["section_id"], row["rank"]), (101, 1, 1))
+                self.assertEqual(row["match_score"], score)
+                self.assertEqual(row["cautions"], [
+                    f"{label} 회피 항목: 관련 후기 1건 (항목별 감점 7.5점)." for label in labels
+                ])
 
     def test_avoidances_preserve_existing_recommendations(self):
         self.payload["nlp_response"] = json.loads(RECOMMENDABLE_FIXTURE.read_text(encoding="utf-8"))
@@ -163,13 +204,16 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual(sections[(103, 1)]["avoidance_counts"], dict.fromkeys(AVOIDANCE_KEYS, 1))
         self.assertEqual(sections[(103, 2)]["avoidance_counts"], dict.fromkeys(AVOIDANCE_KEYS, 0))
         self.assertIn("presentation", sections[(103, 1)]["raw_features"])
-        self.assertIsNone(sections[(103, 1)]["scores"]["A"])
+        self.assertEqual(sections[(103, 1)]["scores"]["A"], 5)
         self.assertEqual(sections[(103, 2)]["scores"]["D"], 5)
         self.payload.update(nlp_response=nlp, avoidances=list(AVOIDANCE_KEYS))
         response = self.post()
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual([(row["course_id"], row["section_id"], row["match_score"])
-                         for row in response.json()["recommendations"]], [(103, 2, 75), (102, 1, 25)])
+        first, second = response.json()["recommendations"]
+        self.assertEqual((first["course_id"], first["section_id"], first["rank"]), (103, 2, 1))
+        self.assertAlmostEqual(first["match_score"], 475 / 7)
+        self.assertEqual((second["course_id"], second["section_id"], second["rank"]), (101, 1, 2))
+        self.assertEqual(second["match_score"], 60)
 
     def test_ranked_sections_match_existing_algorithm(self):
         course = self.nlp["aggregated_results"][0]
@@ -232,7 +276,7 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         rows = response.json()["recommendations"]
         self.assertEqual([(row["course_id"], row["section_id"]) for row in rows], [(901, 1), (902, 2)])
-        self.assertTrue(rows[0]["reason"])
+        self.assertEqual(rows[0]["match_score"], 75)
         self.assertTrue(rows[1]["cautions"])
 
         student = dict.fromkeys("ABCDEFG", 4)

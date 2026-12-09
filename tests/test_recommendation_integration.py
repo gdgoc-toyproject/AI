@@ -84,8 +84,8 @@ class RecommendationIntegrationTests(unittest.TestCase):
         self.assertEqual(set(course["missing_reasons"]), set("BCEF"))
         self.assertEqual(course["missing_reasons"]["C"], "no_mapped_feature_statistics")
         self.assertAlmostEqual(course["data_coverage"], 7 / 11)
-        self.assertAlmostEqual(course["match_score"], 1975 / 21)
-        self.assertEqual([reason.split()[0] for reason in course["recommendation_reason"]], ["A", "G"])
+        self.assertAlmostEqual(course["match_score"], 1600 / 21)
+        self.assertEqual([reason.split()[0] for reason in course["recommendation_reason"]], ["G"])
 
     def test_questionnaire_importance_reorders_synthetic_sections(self):
         sections = [_synthetic_section(1, A=1, B=5), _synthetic_section(2, A=4, B=1)]
