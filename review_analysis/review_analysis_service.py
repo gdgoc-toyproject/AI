@@ -9,6 +9,10 @@ client = OpenAI(max_retries=0, timeout=60.0)
 MODEL = "gpt-6-luna"
 
 FEATURE_CATEGORY = {
+    "presentation_repeated": "participation",
+    "assignment_regular": "difficulty",
+    "exam_heavy": "assessment",
+    "attendance_strict": "class_method",
     "presentation": "participation",
     "discussion": "participation",
     "team_project": "collaboration",
@@ -30,6 +34,10 @@ FEATURE_CATEGORY = {
 }
 
 FEATURE_VALUES = {
+    "presentation_repeated": [],
+    "assignment_regular": [],
+    "exam_heavy": [],
+    "attendance_strict": [],
     "presentation": ["individual", "group"],
     "discussion": ["free", "topic", "debate"],
     "team_project": ["project"],
@@ -119,6 +127,7 @@ instructions = """
 - 각 리뷰에서 실제로 언급된 강의 운영 특성만 추출한다.
 
 [공통 규칙]
+- evidence는 원문에서 연속된 문자열을 그대로 복사한다. 떨어진 문구를 합치거나 단어를 추가·변경하지 않는다.
 1. 리뷰에 명시된 정보만 추출한다. 추측하지 않는다.
 2. 언급되지 않은 특성은 결과에 넣지 않는다.
 3. 명시적 부정과 이중 부정을 문맥에 맞게 해석한다.
@@ -192,6 +201,16 @@ instructions = """
   - value=mixed: 자유로운 방식과 체계적인 방식이 함께 언급된 경우
   - 근거가 부족하면 추측하지 않는다.
 
+[회피 항목 판단 기준]
+- presentation_repeated: category=participation, 발표가 많거나 반복적으로 진행된다는 근거가 있을 때 present로 추출한다. 단순히 발표가 있다는 내용은 제외한다.
+- team_project, group_assignment: 실제 팀 프로젝트 또는 조별 과제가 명시된 경우만 추출한다. 단순 그룹 활동과 개인 실습은 제외한다.
+- assignment_regular: category=difficulty, 매주 또는 정기적으로 과제를 제출하는 경우 present로 추출한다.
+- exam_heavy: category=assessment, 시험 횟수, 비중 또는 부담이 높다고 명시된 경우 present로 추출한다. 단순히 시험이 어렵다는 내용은 제외한다.
+- attendance_strict: category=class_method, 출석 체크가 엄격하거나 지각·결석 관리가 까다로운 경우 present로 추출한다.
+- 신규 회피 특성은 value와 count를 null, frequency를 unknown으로 처리한다.
+- 해당 조건에 부합하지 않는다는 명확한 근거가 있을 때만 absent로 추출한다.
+- 판단 근거가 부족하거나 언급되지 않은 경우 추출하지 않는다.
+- 동일 리뷰에서 동일 특성이 반복되어도 한 번만 추출한다.
 [부정 및 예외]
 - '시험은 없다'는 exam의 absent로 처리한다.
 - '중간고사는 없지만 기말고사는 있다'는 exam present로 처리한다.
@@ -220,6 +239,14 @@ def normalize_results(result, correction_logs):
                     f"{prefix}: category {feature['category']} -> {expected_category}"
                 )
                 feature["category"] = expected_category
+
+            if name in {"presentation_repeated", "assignment_regular", "exam_heavy", "attendance_strict"}:
+                for field, expected in {"frequency": "unknown", "count": None, "value": None}.items():
+                    if feature[field] != expected:
+                        correction_logs.append(
+                            f"{prefix}: {field} {feature[field]} -> {expected}"
+                        )
+                        feature[field] = expected
 
             # absent는 값·횟수·빈도를 가질 수 없음
             if feature["status"] == "absent":
@@ -387,7 +414,7 @@ def validate_results(result, input_reviews):
 
     return errors
 
-def analyze_reviews(input_reviews):
+def _analyze_batch(input_reviews):
     """리뷰 목록을 AI로 분석하고 보정 및 검증한 결과를 반환한다."""
 
     if not input_reviews:
@@ -442,3 +469,25 @@ def analyze_reviews(input_reviews):
         "correction_logs": correction_logs
     }
 
+
+
+def analyze_reviews(input_reviews):
+    if not input_reviews:
+        raise ValueError("No reviews provided.")
+
+    ids = [item["review_id"] for item in input_reviews]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate review IDs.")
+
+    results = []
+    correction_logs = []
+
+    for i in range(0, len(input_reviews), 5):
+        batch = _analyze_batch(input_reviews[i:i+5])
+        results.extend(batch["results"])
+        correction_logs.extend(batch["correction_logs"])
+
+    return {
+        "results": results,
+        "correction_logs": correction_logs
+    }

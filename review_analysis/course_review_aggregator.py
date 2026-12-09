@@ -1,5 +1,6 @@
 
 from collections import Counter, defaultdict
+from .avoidance_aggregator import aggregate_avoidance_counts
 
 
 FREQUENCIES = ["high", "medium", "low", "unknown"]
@@ -135,6 +136,10 @@ def aggregate_reviews(reviews, analysis_result):
             "scores": {
                 key: None for key in SCORE_KEYS
             },
+            "avoidance_counts": aggregate_avoidance_counts(
+                analyzed_ids,
+                analysis_by_review
+            ),
             "features": aggregate_feature_results(
                 analyzed_ids,
                 analysis_by_review
