@@ -5,7 +5,7 @@ import logging
 import os
 from collections.abc import Callable
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -21,6 +21,9 @@ IMPORTANCE_ID_MAP = dict(enumerate(IMPORTANCE_KEYS, start=1))
 DEFAULT_TOP_N = 5
 LOGGER = logging.getLogger(__name__)
 Rating = Annotated[int, Field(strict=True, ge=1, le=5)]
+AvoidanceCode = Literal[
+    "PRESENTATION", "TEAM_PROJECT", "WEEKLY_ASSIGNMENT", "EXAM_HEAVY", "STRICT_ATTENDANCE"
+]
 NlpProvider = Callable[[], dict]
 
 
@@ -49,6 +52,12 @@ class RecommendRequest(BaseModel):
         list[ImportanceAnswer],
         Field(min_length=len(IMPORTANCE_ID_MAP), max_length=len(IMPORTANCE_ID_MAP)),
     ]
+    avoidances: list[AvoidanceCode] = Field(
+        default_factory=list,
+        strict=True,
+        description="Optional avoidance codes. Accepted for input validation only.",
+        json_schema_extra={"uniqueItems": True},
+    )
     nlp_response: dict | None = Field(
         default=None,
         description=(
@@ -63,6 +72,13 @@ class RecommendRequest(BaseModel):
         if len({entry.question_id for entry in entries}) != len(entries):
             raise ValueError("question_id must be unique within each list")
         return entries
+
+    @field_validator("avoidances")
+    @classmethod
+    def unique_avoidances(cls, codes):
+        if len(set(codes)) != len(codes):
+            raise ValueError("avoidance codes must be unique")
+        return codes
 
 
 class Recommendation(BaseModel):

@@ -151,6 +151,22 @@
             "minItems": 7,
             "title": "Importance Weights"
           },
+          "avoidances": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRESENTATION",
+                "TEAM_PROJECT",
+                "WEEKLY_ASSIGNMENT",
+                "EXAM_HEAVY",
+                "STRICT_ATTENDANCE"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Avoidances",
+            "description": "Optional avoidance codes. Accepted for input validation only."
+          },
           "nlp_response": {
             "anyOf": [
               {

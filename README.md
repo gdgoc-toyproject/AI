@@ -49,9 +49,13 @@ python -m uvicorn recommendation.api:app --host 127.0.0.1 --port 8000
 | `user_id` | 정수 | 필수. 추천 점수 계산에는 사용하지 않습니다. |
 | `answers` | 객체 배열 | `question_id` 1~28을 한 번씩 포함합니다. `answer`는 1~5 정수입니다. |
 | `importance_weights` | 객체 배열 | `question_id` 1~7을 한 번씩 포함합니다. `weight`는 1~5 정수입니다. |
+| `avoidances` | 문자열 배열 | 선택. `PRESENTATION`, `TEAM_PROJECT`, `WEEKLY_ASSIGNMENT`, `EXAM_HEAVY`, `STRICT_ATTENDANCE`만 허용하며 각 코드는 한 번만 포함할 수 있습니다. |
 | `nlp_response` | 객체 또는 `null` | 선택. NLP 응답 JSON 전체를 중첩 객체로 전달합니다. 생략하거나 `null`이면 설정된 공급자를 사용합니다. |
 
 배열의 순서는 자유입니다. 문자열, 불리언, 소수 표현은 정수 필드에서 거부됩니다.
+
+`avoidances`를 생략하거나 빈 배열을 보내면 기존 추천 결과를 반환합니다. 현재는 유효한 코드도 입력 검증에만 사용하므로 점수·순위·`cautions`는 기존과 동일합니다. 중복, 미지원 코드, `null` 또는 배열이 아닌 값은 HTTP 422를 반환합니다. 감점 적용에는 NLP 항목별 판정 기준과 과목·분반별 고유 관련 후기 수 계약이 필요합니다.
+
 임시 매핑은 설문 1~4번을 A1~A4, 5~8번을 B1~B4, 같은 방식으로 25~28번을 G1~G4에 연결합니다.
 중요도 1~7번은 W-A~W-G에 연결합니다. 최종 설문 문항표와 대조 후 두 매핑 상수를 확정해야 합니다.
 Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `score_preferences`가 역채점합니다.
@@ -82,7 +86,8 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
     {"question_id": 3, "weight": 3}, {"question_id": 4, "weight": 3},
     {"question_id": 5, "weight": 3}, {"question_id": 6, "weight": 3},
     {"question_id": 7, "weight": 3}
-  ]
+  ],
+  "avoidances": ["PRESENTATION", "TEAM_PROJECT"]
 }
 ```
 

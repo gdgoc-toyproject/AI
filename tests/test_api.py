@@ -42,6 +42,31 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/docs").status_code, 200)
         self.assertIn("/api/v1/recommend", self.client.get("/openapi.json").json()["paths"])
 
+    def test_avoidances_preserve_existing_recommendations(self):
+        self.payload["nlp_response"] = json.loads(RECOMMENDABLE_FIXTURE.read_text(encoding="utf-8"))
+        baseline = self.post()
+        self.assertEqual(baseline.status_code, 200)
+        self.assertEqual(len(baseline.json()["recommendations"]), 2)
+        for codes in ([], [
+            "PRESENTATION", "TEAM_PROJECT", "WEEKLY_ASSIGNMENT", "EXAM_HEAVY", "STRICT_ATTENDANCE",
+        ]):
+            with self.subTest(codes=codes):
+                self.payload["avoidances"] = codes
+                response = self.post()
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.json(), baseline.json())
+
+    def test_invalid_avoidances_return_422(self):
+        for codes in (
+            ["PRESENTATION", "PRESENTATION"], ["UNKNOWN"], ["presentation"], [""],
+            None, "TEAM_PROJECT", {"TEAM_PROJECT": True}, 1, [1], [True], [None],
+        ):
+            with self.subTest(codes=codes):
+                self.payload["avoidances"] = codes
+                response = self.post()
+                self.assertEqual(response.status_code, 422, response.text)
+                self.assertEqual(response.json()["detail"][0]["loc"][:2], ["body", "avoidances"])
+
     def test_ranked_sections_match_existing_algorithm(self):
         course = self.nlp["aggregated_results"][0]
         for section_id in range(2, 5):
