@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from openai import RateLimitError
 from pydantic import BaseModel
 from typing import Optional
 from .course_review_aggregator import aggregate_reviews
@@ -51,6 +52,12 @@ def analyze(request: AnalysisRequest):
             "aggregated_results": aggregated_result["results"],
             "correction_logs": analysis_result["correction_logs"]
         }
+
+    except RateLimitError:
+        raise HTTPException(
+            status_code=429,
+            detail="OpenAI API rate limit exceeded. Please retry later."
+        )
 
     except ValueError as error:
         raise HTTPException(

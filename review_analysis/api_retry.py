@@ -15,10 +15,13 @@ def call_api_with_retry(client, **kwargs):
         try:
             return client.responses.create(**kwargs)
 
+        except RateLimitError:
+            print("OpenAI API rate limit exceeded.")
+            raise
+
         except (
             APIConnectionError,
             APITimeoutError,
-            RateLimitError,
             InternalServerError,
         ) as error:
             if attempt == max_attempts:
