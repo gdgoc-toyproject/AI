@@ -173,6 +173,8 @@ instructions = """
   - 피드백 제공은 평가 방식(assessment)이 아닌 교수자의 지도 및 소통 특성이다.
   - 제공 사실이 명시되면 value=provided로 추출한다.
   - 제공하지 않는다고 명시되면 value=not_provided로 추출한다.
+  - 피드백 제공 여부에 대한 평가가 명시되면 status=present로 처리한다.
+  - 피드백 미제공도 status=present, value=not_provided로 기록한다.
   - 제공 여부 자체가 혼재된 경우에만 value=mixed로 추출한다.
   - 피드백의 구체성이나 상세함이 부족하다는 이유만으로 mixed로 분류하지 않는다.
 - difficulty: 강의 전반의 난이도
@@ -191,7 +193,8 @@ instructions = """
   - status=present, frequency=unknown, count=null로 처리한다.
   - evidence에는 평가 중심성을 판단할 수 있는 원문 근거를 포함한다.
 - exam: 시험의 존재 및 유형
-  - 시험 자체가 언급되면 exam present를 추출한다.
+  - 시험의 존재가 명시되면 exam present를 추출한다.
+  - 시험이 없다고 명시되면 exam absent로 추출한다.
 - exam_difficulty: category=assessment, 시험 자체의 난이도
   - 쉽다고 명시되면 value=easy로 추출한다.
   - 보통이라고 명시되면 value=medium으로 추출한다.
@@ -211,6 +214,8 @@ instructions = """
 - question_response: 질문에 대한 응답
   - value=active: 응답이 적극적이거나 충분하다고 명시된 경우
   - value=insufficient: 응답하지 않거나 답변이 부족하다고 명시된 경우
+  - 질문 응답에 대한 평가가 명시되면 status=present로 처리한다.
+  - 질문에 응답하지 않는 경우도 status=present, value=insufficient로 기록한다.
   - value=mixed: 적극적인 응답과 부족한 응답이 함께 언급된 경우
   - 단순히 답변이 제공되었다는 사실만으로 active라고 판단하지 않는다.
 - class_structure: 수업 운영 구조
@@ -423,6 +428,16 @@ def validate_results(result, input_reviews):
                     errors.append(f"{prefix}: absent frequency 오류")
                 if value is not None or feature["count"] is not None:
                     errors.append(f"{prefix}: absent value/count 오류")
+
+            if name == "assessment_style":
+                if feature["status"] != "present":
+                    errors.append(f"{prefix}: invalid assessment_style status")
+                if value not in FEATURE_VALUES[name]:
+                    errors.append(f"{prefix}: invalid assessment_style value")
+                if feature["frequency"] != "unknown":
+                    errors.append(f"{prefix}: invalid assessment_style frequency")
+                if feature["count"] is not None:
+                    errors.append(f"{prefix}: invalid assessment_style count")
 
             count = feature["count"]
             if count is not None and (type(count) is not int or count < 0):
