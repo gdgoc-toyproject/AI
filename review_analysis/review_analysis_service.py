@@ -135,8 +135,12 @@ instructions = """
 5. evidence에는 원문에 실제로 있는 근거 문구를 그대로 기록한다.
 6. count는 횟수가 숫자 또는 명확한 횟수 표현으로 제시된 경우에만 기록한다.
 7. status가 absent이면 frequency는 unknown, value와 count는 null이다.
+8. evidence에는 해당 특성의 존재, 부재, 빈도 또는 판단값을 뒷받침하는 표현까지 포함한다.
+9. 부재를 추출할 때는 부정 표현을 생략하지 않는다.
 
 [빈도 기준]
+- 발표, 토론, 조별 활동 등 특정 활동을 '자주 진행한다'고 명시하면 frequency=high로 추출한다.
+- 활동 유형을 알 수 없더라도 명확한 빈도 정보는 반드시 반영한다.
 - high: 매주, 매 수업처럼 반복 빈도가 명확히 높거나 '자주 진행한다'처럼 높은 빈도가 명시된 경우
 - medium: 격주, 월 1~2회처럼 중간 빈도가 명확한 경우
 - low: 학기 중 1~2회처럼 횟수가 명확히 적은 경우
@@ -152,7 +156,7 @@ instructions = """
   - 토론 주제나 진행 방식을 언급한 것만으로 discussion을 추출하지 않는다.
   - 실제 토론 활동이 진행된다는 사실이 명시된 경우에만 discussion을 추출한다.
   - 수업 운영 방식의 자유로움과 실제 토론 활동 여부를 구분한다.
-- team_project: 팀 프로젝트
+- team_project: 팀 프로젝트. 존재가 명확하면 value=project로 추출한다.
 - group_assignment: 조별 과제. value=assignment로 추출한다.
 - individual_assignment: category=individual_learning, 개인 과제
   - 개인 보고서는 value=report로 추출한다.
@@ -188,12 +192,16 @@ instructions = """
 - pace: 진도 속도
 - class_style: 이론 중심은 value=theory, 실습 중심은 value=practice, 이론과 실습 병행은 value=mixed로 추출한다. practical은 사용하지 않는다.
 - professor_kindness: 교수자의 친절도
+- student_care: 학생의 상황 및 의견에 대한 배려
+  - 학생의 개인 사정을 배려하거나 의견을 적극적으로 반영하면 value=considerate로 추출한다.
+  - 학생의 상황을 배려하지 않거나 의견을 반영하지 않는다고 명시되면 value=insufficient로 추출한다.
+  - 긍정적 사례와 부정적 사례가 함께 언급되면 value=mixed로 추출한다.
 - question_response: 질문에 대한 응답
   - value=active: 응답이 적극적이거나 충분하다고 명시된 경우
   - value=insufficient: 응답하지 않거나 답변이 부족하다고 명시된 경우
   - value=mixed: 적극적인 응답과 부족한 응답이 함께 언급된 경우
   - 단순히 답변이 제공되었다는 사실만으로 active라고 판단하지 않는다.
-  - class_structure: 수업 운영 구조
+- class_structure: 수업 운영 구조
   - class_structure의 frequency는 수업 운영 구조 자체의 발생 빈도를 의미하지 않는다.
   - '매주 정해진 순서'처럼 수업 진행 주기만 언급된 경우 frequency=unknown으로 둔다.
   - value=free: 자유로운 토론·참여·수업 진행 방식이 명시된 경우
