@@ -19,6 +19,7 @@ FEATURE_CATEGORY = {
     "group_assignment": "collaboration",
     "group_activity": "collaboration",
     "individual_assignment": "individual_learning",
+    "assessment_style": "assessment",
     "exam": "assessment",
     "exam_difficulty": "assessment",
     "quiz": "assessment",
@@ -44,6 +45,7 @@ FEATURE_VALUES = {
     "group_assignment": ["assignment"],
     "group_activity": ["practice", "activity"],
     "individual_assignment": ["report", "essay", "problem_solving", "research", "other"],
+    "assessment_style": ["exam", "assignment", "mixed"],
     "exam": ["objective", "subjective", "essay", "practical"],
     "exam_difficulty": ["easy", "medium", "hard"],
     "quiz": ["online", "in_class", "pop_quiz"],
@@ -178,6 +180,16 @@ instructions = """
   - 어렵다고 명시되면 value=hard로 추출한다.
   - 쉬운 부분과 어려운 부분이 함께 언급되면 value=mixed로 추출한다.
   - 과제 부담 및 시험 난이도와 구분한다.
+- assessment_style: 성적 평가 방식의 중심성
+  - 시험 또는 퀴즈 중심 평가가 명확하면 value=exam으로 추출한다.
+  - 과제, 보고서 등 과제형 평가 중심이 명확하면 value=assignment로 추출한다.
+  - 발표와 팀 프로젝트는 실제 성적 평가에 반영된다는 근거가 있을 때 과제형 평가에 포함한다.
+  - 시험형 평가와 과제형 평가의 비중이 비슷하다고 명시되면 value=mixed로 추출한다.
+  - 시험과 과제가 모두 존재한다는 사실만으로 mixed라고 판단하지 않는다.
+  - 시험 난이도, 과제량, 활동 빈도만으로 평가 중심성을 추측하지 않는다.
+  - 평가 중심성이 명확하지 않으면 해당 특성을 추출하지 않는다.
+  - status=present, frequency=unknown, count=null로 처리한다.
+  - evidence에는 평가 중심성을 판단할 수 있는 원문 근거를 포함한다.
 - exam: 시험의 존재 및 유형
   - 시험 자체가 언급되면 exam present를 추출한다.
 - exam_difficulty: category=assessment, 시험 자체의 난이도
