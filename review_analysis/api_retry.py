@@ -7,15 +7,36 @@ from openai import (
 )
 
 
+def print_rate_limits(headers):
+    keys = [
+        "x-ratelimit-limit-tokens",
+        "x-ratelimit-remaining-tokens",
+        "x-ratelimit-reset-tokens",
+        "x-ratelimit-limit-project-tokens",
+        "x-ratelimit-remaining-project-tokens",
+        "x-ratelimit-reset-project-tokens",
+        "retry-after",
+        "retry-after-ms",
+    ]
+
+    print("===== API RATE LIMIT INFO =====")
+    for key in keys:
+        print(f"{key}: {headers.get(key, 'N/A')}")
+    print("===============================")
+
+
 def call_api_with_retry(client, **kwargs):
     """일시적인 API 오류 발생 시 최대 3회 재시도한다."""
     max_attempts = 3
 
     for attempt in range(1, max_attempts + 1):
         try:
-            return client.responses.create(**kwargs)
+            raw = client.responses.with_raw_response.create(**kwargs)
+            print_rate_limits(raw.headers)
+            return raw.parse()
 
-        except RateLimitError:
+        except RateLimitError as error:
+            print_rate_limits(error.response.headers)
             print("OpenAI API rate limit exceeded.")
             raise
 
