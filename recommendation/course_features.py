@@ -228,7 +228,7 @@ def _convert_aggregate(aggregate, index):
 
 
 def convert_nlp_response(response):
-    """Return separate aggregates, section-first candidates and unscoped review evidence."""
+    """Return aggregates, professor-scoped candidates and unscoped review evidence."""
     if not isinstance(response, dict):
         raise ValueError("NLP response must be an object")
     reviews = _field(response, "analysis_results", (list,), "response")
@@ -237,13 +237,24 @@ def convert_nlp_response(response):
     converted = [_convert_aggregate(aggregate, index) for index, aggregate in enumerate(aggregates)]
     courses = [result for result in converted if result["analysis_scope"] == "course"]
     sections = [result for result in converted if result["analysis_scope"] == "section"]
-    section_course_ids = {result["course_id"] for result in sections}
+    section_groups = {(row["course_id"], row["professor_id"]) for row in sections}
+    fallback_groups = {
+        (row["course_id"], row["professor_id"]) for row in sections if row["insufficient_data"]
+    }
+    preferred = [row for row in sections if not row["insufficient_data"]]
+    for course in courses:
+        group = (course["course_id"], course["professor_id"])
+        if group not in section_groups:
+            preferred.append(course)
+        elif group in fallback_groups and not course["insufficient_data"] and any(
+            score is not None for score in course["scores"].values()
+        ):
+            preferred.append(course)
+            fallback_groups.remove(group)
     return {
         "course_results": courses,
         "section_results": sections,
-        "preferred_results": sections + [
-            result for result in courses if result["course_id"] not in section_course_ids
-        ],
+        "preferred_results": preferred,
         "analysis_results": deepcopy(reviews),
         # These references identify matching features anywhere in the response.
         # The sample has no link from review IDs to a specific aggregate.

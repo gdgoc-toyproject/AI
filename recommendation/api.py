@@ -87,6 +87,7 @@ class RecommendRequest(BaseModel):
 class Recommendation(BaseModel):
     course_id: int
     section_id: int | None
+    professor_id: int | None
     rank: int = Field(ge=1)
     match_score: float = Field(ge=0, le=100)
     reason: str
@@ -172,6 +173,7 @@ def create_app(*, top_n: int | None = None) -> FastAPI:
             Recommendation(
                 course_id=row["course_id"],
                 section_id=row["section_id"],
+                professor_id=row["professor_id"],
                 rank=row["rank"],
                 match_score=row["match_score"],
                 reason=" ".join(row["recommendation_reason"]),

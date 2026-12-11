@@ -223,6 +223,17 @@
             ],
             "title": "Section Id"
           },
+          "professor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Professor Id"
+          },
           "rank": {
             "type": "integer",
             "minimum": 1.0,
@@ -250,6 +261,7 @@
         "required": [
           "course_id",
           "section_id",
+          "professor_id",
           "rank",
           "match_score",
           "reason",

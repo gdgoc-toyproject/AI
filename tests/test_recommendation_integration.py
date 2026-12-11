@@ -71,6 +71,9 @@ class RecommendationIntegrationTests(unittest.TestCase):
     def test_raw_sample_preserves_flag_and_course_scope(self):
         converted = load_course_features(SAMPLE)
         result = _recommend({"A": 4}, converted["preferred_results"], top_n=1)
+        fallback, = result["recommendations"]
+        self.assertEqual((fallback["course_id"], fallback["section_id"], fallback["professor_id"]), (101, None, 15))
+        result = _recommend({"A": 4}, converted["section_results"], top_n=1)
         self.assertEqual(result["recommendations"], [])
         section, = result["insufficient_data"]
         self.assertEqual((section["analysis_scope"], section["course_id"], section["section_id"]), ("section", 101, 1))
@@ -104,6 +107,7 @@ class RecommendationIntegrationTests(unittest.TestCase):
         with SAMPLE.open(encoding="utf-8-sig") as sample_file:
             response = json.load(sample_file)
         sample_section = response["aggregated_results"][1]
+        response["aggregated_results"][0]["features"] = {}
         response["aggregated_results"].append(
             dict(sample_section, section_id=2, insufficient_data=False, features={})
         )
@@ -130,7 +134,7 @@ class RecommendationIntegrationTests(unittest.TestCase):
         self.assertEqual(excluded["avoid_matches"][0]["item"], "presentation")
         self.assertEqual(
             [(row["section_id"], row["score_unavailable_reason"]) for row in result["insufficient_data"]],
-            [(1, "section_insufficient_data"), (2, "no_comparable_dimensions")],
+            [(2, "no_comparable_dimensions")],
         )
         for row in result["insufficient_data"]:
             self.assertIsNone(row["rank"])

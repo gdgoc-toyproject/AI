@@ -107,10 +107,12 @@ class AGRecommenderTests(unittest.TestCase):
         })
         weights = score_importance({f"W-{dimension}": 1 for dimension in DIMENSIONS})
         result = recommend_ag(student, weights, converted["preferred_results"])
+        course, = result["recommendations"]
+        self.assertEqual(result["insufficient_data"], [])
+        result = recommend_ag(student, weights, converted["section_results"])
         self.assertEqual(result["recommendations"], [])
         section, = result["insufficient_data"]
         self.assertEqual(section["score_unavailable_reason"], "section_insufficient_data")
-        course, = recommend_ag(student, weights, converted["course_results"])["recommendations"]
         self.assertEqual((course["analysis_scope"], course["section_id"]), ("course", None))
         self.assertAlmostEqual(course["data_coverage"], 3 / 7)
         self.assertAlmostEqual(course["match_score"], 625 / 9)

@@ -155,7 +155,7 @@ class RecommendationApiTests(unittest.TestCase):
         rows = {row["section_id"]: row for row in self.post().json()["recommendations"]}
         self.assertEqual(rows[1]["match_score"], 0)
 
-    def test_section_does_not_borrow_avoidance_counts_and_flagged_section_stays_unranked(self):
+    def test_section_and_course_fallback_use_their_own_avoidance_counts(self):
         nlp = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
         first, second = nlp["aggregated_results"]
         nlp["aggregated_results"].append(dict(first, analysis_scope="course", section_id=None))
@@ -163,8 +163,10 @@ class RecommendationApiTests(unittest.TestCase):
         del second["avoidance_counts"]
         self.payload.update(nlp_response=nlp, avoidances=list(AVOIDANCE_KEYS))
         rows = self.post().json()["recommendations"]
-        self.assertEqual([(row["section_id"], row["match_score"], row["cautions"]) for row in rows],
-                         [(2, 62.5, [])])
+        self.assertEqual([(row["section_id"], row["professor_id"], row["match_score"]) for row in rows],
+                         [(2, 15, 62.5), (None, 15, 45)])
+        self.assertEqual(rows[0]["cautions"], [])
+        self.assertTrue(rows[1]["cautions"])
 
     def test_optional_professor_id_and_invalid_aggregate_fields(self):
         self.payload["nlp_response"] = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
@@ -174,7 +176,9 @@ class RecommendationApiTests(unittest.TestCase):
         del second["professor_id"]
         response = self.post()
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(response.json(), baseline)
+        self.assertEqual(response.json(), {
+            "recommendations": [dict(row, professor_id=None) for row in baseline["recommendations"]],
+        })
         for field, invalid in (
             ("professor_id", "15"), ("professor_id", True), ("course_id", None), ("section_id", None),
             ("avoidance_counts", []), ("avoidance_counts", {"PRESENTATION": True}),
@@ -189,14 +193,16 @@ class RecommendationApiTests(unittest.TestCase):
                 del first[field]
                 self.assertEqual(self.post().status_code, 422)
 
-    def test_latest_sample_and_synthetic_reviews_reach_the_recommender(self):
+    def test_saved_23_review_sample_replays_and_reaches_the_recommender(self):
         nlp = json.loads(LATEST_SAMPLE.read_text(encoding="utf-8-sig"))
         reviews_path = SAMPLE.parents[2] / "review_analysis" / "synthetic_reviews.json"
         reviews = json.loads(reviews_path.read_text(encoding="utf-8-sig"))["reviews"]
-        self.assertEqual(len(reviews), 23)
-        self.assertEqual(len(nlp["analysis_results"]), 23)
+        saved_review_ids = {review["review_id"] for review in nlp["analysis_results"]}
+        self.assertEqual(len(saved_review_ids), 23)
+        saved_reviews = [review for review in reviews if review["review_id"] in saved_review_ids]
+        self.assertEqual(len(saved_reviews), 23)
         self.assertEqual(set(get_args(AvoidanceCode)), set(AVOIDANCE_KEYS))
-        replayed = aggregate_reviews(reviews, {"results": nlp["analysis_results"]})
+        replayed = aggregate_reviews(saved_reviews, {"results": nlp["analysis_results"]})
         self.assertEqual(replayed["results"], nlp["aggregated_results"])
 
         converted = convert_nlp_response(nlp)
@@ -215,8 +221,50 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual((second["course_id"], second["section_id"], second["rank"]), (101, 1, 2))
         self.assertEqual(second["match_score"], 60)
 
+    def test_expanded_synthetic_reviews_are_grouped_by_professor(self):
+        reviews_path = SAMPLE.parents[2] / "review_analysis" / "synthetic_reviews.json"
+        reviews = json.loads(reviews_path.read_text(encoding="utf-8-sig"))["reviews"]
+        self.assertEqual(len(reviews), 50)
+        self.assertEqual(len({review["review_id"] for review in reviews}), 50)
+
+        analysis = {"results": [{"review_id": review["review_id"], "features": []} for review in reviews]}
+        results = aggregate_reviews(reviews, analysis)["results"]
+        course_rows = [row for row in results if row["analysis_scope"] == "course"]
+        self.assertEqual(sum(row["analyzed_review_count"] for row in course_rows), 50)
+        self.assertCountEqual(
+            [(row["professor_id"], row["analyzed_review_count"]) for row in course_rows if row["course_id"] == 104],
+            [(18, 4), (19, 4)],
+        )
+
+    def test_same_section_keeps_professor_features_and_avoidance_counts_separate(self):
+        reviews = [
+            {"review_id": "r1", "course_id": 104, "section_id": 1, "professor_id": 18},
+            {"review_id": "r2", "course_id": 104, "section_id": 1, "professor_id": 19},
+        ]
+        results = aggregate_reviews(reviews, {"results": [
+            {"review_id": "r1", "features": [
+                {"category": "assessment", "feature": "assessment_style", "status": "present",
+                 "frequency": "unknown", "value": "exam", "count": None},
+                {"category": "participation", "feature": "presentation", "status": "present",
+                 "frequency": "high", "value": "individual", "count": None},
+            ]},
+            {"review_id": "r2", "features": [
+                {"category": "assessment", "feature": "assessment_style", "status": "present",
+                 "frequency": "unknown", "value": "assignment", "count": None},
+            ]},
+        ]})["results"]
+        sections = {row["professor_id"]: row for row in results if row["analysis_scope"] == "section"}
+        self.assertEqual(set(sections), {18, 19})
+        for professor_id, style in ((18, "exam"), (19, "assignment")):
+            row = sections[professor_id]
+            self.assertEqual((row["section_id"], row["analyzed_review_count"]), (1, 1))
+            self.assertEqual(row["features"]["assessment_style"]["value_distribution"], {style: 1})
+        self.assertEqual(sections[18]["avoidance_counts"]["PRESENTATION"], 1)
+        self.assertIsNone(sections[19]["avoidance_counts"]["PRESENTATION"])
+
     def test_ranked_sections_match_existing_algorithm(self):
         course = self.nlp["aggregated_results"][0]
+        self.nlp["aggregated_results"].pop()  # Compare normal sections without a fallback.
         for section_id in range(2, 5):
             self.nlp["aggregated_results"].append(
                 dict(course, analysis_scope="section", section_id=section_id)
@@ -243,6 +291,7 @@ class RecommendationApiTests(unittest.TestCase):
             self.assertEqual(row, {
                 "course_id": original["course_id"],
                 "section_id": original["section_id"],
+                "professor_id": original["professor_id"],
                 "rank": original["rank"],
                 "match_score": original["match_score"],
                 "reason": " ".join(original["recommendation_reason"]),
@@ -251,10 +300,11 @@ class RecommendationApiTests(unittest.TestCase):
         self.payload["user_id"] = 999
         self.assertEqual(self.post().json(), response.json())
 
-    def test_original_sample_returns_empty_recommendations(self):
+    def test_original_sample_returns_course_fallback(self):
         response = self.post()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"recommendations": []})
+        row, = response.json()["recommendations"]
+        self.assertEqual((row["course_id"], row["section_id"], row["professor_id"]), (101, None, 15))
 
     def test_course_scope_has_null_section_id(self):
         self.nlp["aggregated_results"].pop()
@@ -267,7 +317,8 @@ class RecommendationApiTests(unittest.TestCase):
         with patch.dict("os.environ", {"RECOMMENDATION_NLP_JSON_PATH": str(SAMPLE)}):
             response = self.post()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"recommendations": []})
+        row, = response.json()["recommendations"]
+        self.assertEqual((row["course_id"], row["section_id"], row["professor_id"]), (101, None, 15))
 
     def test_recommendable_fixture_matches_existing_algorithm(self):
         self.app.dependency_overrides.clear()
@@ -287,6 +338,7 @@ class RecommendationApiTests(unittest.TestCase):
             {
                 "course_id": row["course_id"],
                 "section_id": row["section_id"],
+                "professor_id": row["professor_id"],
                 "rank": row["rank"],
                 "match_score": row["match_score"],
                 "reason": " ".join(row["recommendation_reason"]),
@@ -324,7 +376,10 @@ class RecommendationApiTests(unittest.TestCase):
     def test_request_data_takes_precedence_even_when_empty(self):
         self.app.dependency_overrides.clear()
         with patch.dict("os.environ", {"RECOMMENDATION_NLP_JSON_PATH": str(RECOMMENDABLE_FIXTURE)}):
-            for nlp in (self.nlp, {"analysis_results": [], "aggregated_results": []}):
+            unscorable = dict(self.nlp, aggregated_results=[
+                dict(row, features={}) for row in self.nlp["aggregated_results"]
+            ])
+            for nlp in (unscorable, {"analysis_results": [], "aggregated_results": []}):
                 with self.subTest(aggregates=len(nlp["aggregated_results"])):
                     self.payload["nlp_response"] = nlp
                     response = self.post()

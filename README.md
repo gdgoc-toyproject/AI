@@ -117,6 +117,7 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
     {
       "course_id": 1209,
       "section_id": 2,
+      "professor_id": 15,
       "rank": 1,
       "match_score": 62.5,
       "reason": "",
@@ -125,6 +126,7 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
     {
       "course_id": 1209,
       "section_id": 1,
+      "professor_id": 15,
       "rank": 2,
       "match_score": 60.0,
       "reason": "",
@@ -137,18 +139,18 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
 }
 ```
 
-- `course_id`와 `section_id`는 정수입니다. 해당 강의에 분반 집계가 없고 강의 집계가 순위에 오른 경우 `section_id`는 `null`입니다.
+- `course_id`는 정수입니다. `section_id`는 분반 추천에서 정수, 과목 단위 추천에서 `null`입니다. `professor_id`는 항상 응답에 포함되며, NLP에서 받은 정수 ID 또는 미식별을 뜻하는 `null`입니다.
 - `rank`는 1부터 시작합니다. `match_score`는 회피 감점을 반영한 0~100 점수입니다.
 - `reason`은 기존 추천 이유를 공백으로 합친 문자열입니다. 이유가 없으면 빈 문자열입니다. `cautions`는 성향 차이와 회피 감점 이유를 담는 문자열 배열입니다.
 - `RECOMMENDATION_TOP_N`은 양의 정수이며 기본값은 5입니다. 순위를 산출한 후보가 적으면 그 수만큼 반환합니다.
-- 기존 `insufficient_data` 분류에 들어간 후보는 응답 배열에서 제외합니다. 분반 집계가 있는 강의는 기존 분반 우선 정책을 따르므로, 분반 데이터가 부족해도 같은 강의의 강의 집계로 대체하지 않습니다. 추천 가능한 후보가 없으면 `200 {"recommendations":[]}`을 반환합니다. 저장소의 원본 샘플도 이 경우에 해당합니다.
+- 과목·교수자 조합별로 정상 분반을 우선합니다. `insufficient_data: true` 분반은 후보에서 제외하고, 같은 과목·교수자의 과목 집계가 충분하며 점수화할 특성이 있으면 과목 후보를 한 번 추가합니다. 정상 분반과 부족 분반이 함께 있으면 정상 분반과 과목 후보가 함께 순위에 오를 수 있습니다. `insufficient_data: false`인 분반에 점수화할 특성이 없는 경우에는 과목 후보 추가 조건이 발생하지 않습니다. 추천 가능한 후보가 없으면 `200 {"recommendations":[]}`을 반환합니다.
 - 필수 입력 누락, 설문 ID 중복, 범위 오류, 잘못된 요청 집계는 HTTP 422와 `detail` 오류 배열로 반환합니다. 파일 공급 경로 미설정, 읽기 실패, 잘못된 파일 집계는 HTTP 503과 `{"detail":"..."}`을 반환합니다.
 
 ### NLP 데이터 공급
 
 요청에 `nlp_response` 객체가 있으면 해당 요청에서만 사용합니다. 유효한 빈 집계는 빈 추천 배열을 반환하며, 잘못된 집계는 파일 공급으로 넘어가지 않고 HTTP 422를 반환합니다. 필드가 없거나 `null`이면 `get_nlp_provider`를 통해 `RECOMMENDATION_NLP_JSON_PATH`에 지정된 파일을 요청마다 읽습니다. 운영 기본 데이터 파일은 없습니다.
 
-기존 [NLP 응답 샘플](data/samples/nlp_response.json)과 후기 23건을 담은 [최신 NLP 응답 샘플](data/samples/nlp_response_1209.json)은 `analysis_results`와 `aggregated_results` 배열을 담은 객체입니다. 그대로 중첩해 보낼 수 있습니다. `review_id`는 문자열이고, `course_id`는 정수입니다. `section_id`는 과목 집계에서 `null`, 분반 집계에서 정수입니다. `professor_id`는 정수, `null` 또는 생략을 허용합니다. 추천 응답에는 기존과 같이 과목·분반 ID가 포함됩니다. 운영용 식별자 매핑은 실제 MySQL 데이터와 대조해야 합니다.
+기존 [NLP 응답 샘플](data/samples/nlp_response.json)과 후기 23건을 담은 [NLP 응답 샘플](data/samples/nlp_response_1209.json)은 `analysis_results`와 `aggregated_results` 배열을 담은 객체입니다. 그대로 중첩해 보낼 수 있습니다. `review_id`는 문자열이고, `course_id`는 정수입니다. NLP는 과목 집계를 `(course_id, professor_id)`, 분반 집계를 `(course_id, section_id, professor_id)`로 구분합니다. `section_id`는 과목 집계에서 `null`, 분반 집계에서 정수입니다. `professor_id`가 `null`이거나 생략된 레거시 집계는 해당 과목의 동일한 미식별 그룹에 속하며, 명시된 교수자 ID와 별도로 처리합니다. 운영용 식별자 매핑은 실제 MySQL 데이터와 대조해야 합니다.
 
 최신 샘플의 `aggregated_results[*].avoidance_counts`에는 회피 코드를 키로, 해당 과목 또는 분반의 고유 관련 후기 수를 값으로 담습니다. 값은 음이 아닌 정수 또는 `null`입니다. `0`은 관련 없음이 명시된 경우, `null`은 근거가 불명확하거나 없는 경우입니다. 이전 응답처럼 객체가 없거나 일부 키가 누락되어도 사용할 수 있습니다. 추천은 NLP가 집계한 수를 사용하며 분반에 근거가 없을 때 다른 분반이나 과목 집계에서 가져오지 않습니다.
 

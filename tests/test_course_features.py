@@ -20,7 +20,7 @@ class CourseFeaturesTests(unittest.TestCase):
         result = load_course_features(SAMPLE)
         course, = result["course_results"]
         section, = result["section_results"]
-        self.assertEqual(result["preferred_results"], [section])
+        self.assertEqual(result["preferred_results"], [course])
         for aggregate, scope, section_id in ((course, "course", None), (section, "section", 1)):
             self.assertEqual(aggregate["analysis_scope"], scope)
             self.assertEqual(
@@ -35,18 +35,58 @@ class CourseFeaturesTests(unittest.TestCase):
         course, section = self.response["aggregated_results"]
         section["features"] = {}
         section["analyzed_review_count"] = 0
+        section["insufficient_data"] = False
         result = convert_nlp_response(self.response)
         self.assertTrue(course["features"])
         preferred, = result["preferred_results"]
         self.assertEqual(preferred["section_id"], 1)
         self.assertEqual(preferred["raw_features"], {})
-        self.assertEqual(preferred["dimensions"]["A"]["score_status"], "insufficient_data")
+        self.assertEqual(preferred["dimensions"]["A"]["score_status"], "no_evidence")
 
     def test_course_only_result_remains_available(self):
         self.response["aggregated_results"].pop()
         result = convert_nlp_response(self.response)
         self.assertEqual(result["section_results"], [])
         self.assertEqual(result["preferred_results"], result["course_results"])
+
+    def test_normal_section_only_replaces_course_for_its_own_professor(self):
+        course, section = self.response["aggregated_results"]
+        section["insufficient_data"] = False
+        self.response["aggregated_results"].extend([
+            dict(course, professor_id=16), dict(section, professor_id=17),
+        ])
+        preferred = convert_nlp_response(self.response)["preferred_results"]
+        self.assertCountEqual([(row["section_id"], row["professor_id"]) for row in preferred],
+                              [(1, 15), (1, 17), (None, 16)])
+
+    def test_mixed_sections_get_one_fallback_for_the_same_professor(self):
+        course, section = self.response["aggregated_results"]
+        self.response["aggregated_results"].extend([
+            dict(section, section_id=2), dict(section, section_id=3, insufficient_data=False),
+            dict(section, professor_id=16), dict(course),
+        ])
+        preferred = convert_nlp_response(self.response)["preferred_results"]
+        self.assertCountEqual([(row["section_id"], row["professor_id"]) for row in preferred],
+                              [(3, 15), (None, 15)])
+
+    def test_insufficient_or_unscorable_course_cannot_be_a_fallback(self):
+        course, section = self.response["aggregated_results"]
+        for invalid_course in (dict(course, insufficient_data=True), dict(course, features={})):
+            with self.subTest(course=invalid_course):
+                self.response["aggregated_results"] = [invalid_course, section]
+                self.assertEqual(convert_nlp_response(self.response)["preferred_results"], [])
+
+    def test_missing_and_null_professor_ids_share_only_the_unidentified_group(self):
+        course, section = self.response["aggregated_results"]
+        unidentified_course = dict(course, professor_id=None)
+        del section["professor_id"]
+        self.response["aggregated_results"] = [unidentified_course, section, dict(section, professor_id=16)]
+        fallback, = convert_nlp_response(self.response)["preferred_results"]
+        self.assertEqual((fallback["section_id"], fallback["professor_id"]), (None, None))
+        self.response["aggregated_results"] = [course, dict(section, insufficient_data=False)]
+        preferred = convert_nlp_response(self.response)["preferred_results"]
+        self.assertCountEqual([(row["section_id"], row["professor_id"]) for row in preferred],
+                              [(1, None), (None, 15)])
 
     def test_mapping_preserves_uncertain_stats_and_leaves_scores_null(self):
         section, = load_course_features(SAMPLE)["section_results"]
