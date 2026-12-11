@@ -19,6 +19,7 @@ FEATURE_CATEGORY = {
     "group_assignment": "collaboration",
     "group_activity": "collaboration",
     "individual_assignment": "individual_learning",
+    "assessment_style": "assessment",
     "exam": "assessment",
     "exam_difficulty": "assessment",
     "quiz": "assessment",
@@ -44,6 +45,7 @@ FEATURE_VALUES = {
     "group_assignment": ["assignment"],
     "group_activity": ["practice", "activity"],
     "individual_assignment": ["report", "essay", "problem_solving", "research", "other"],
+    "assessment_style": ["exam", "assignment", "mixed"],
     "exam": ["objective", "subjective", "essay", "practical"],
     "exam_difficulty": ["easy", "medium", "hard"],
     "quiz": ["online", "in_class", "pop_quiz"],
@@ -135,8 +137,12 @@ instructions = """
 5. evidence에는 원문에 실제로 있는 근거 문구를 그대로 기록한다.
 6. count는 횟수가 숫자 또는 명확한 횟수 표현으로 제시된 경우에만 기록한다.
 7. status가 absent이면 frequency는 unknown, value와 count는 null이다.
+8. evidence에는 해당 특성의 존재, 부재, 빈도 또는 판단값을 뒷받침하는 표현까지 포함한다.
+9. 부재를 추출할 때는 부정 표현을 생략하지 않는다.
 
 [빈도 기준]
+- 발표, 토론, 조별 활동 등 특정 활동을 '자주 진행한다'고 명시하면 frequency=high로 추출한다.
+- 활동 유형을 알 수 없더라도 명확한 빈도 정보는 반드시 반영한다.
 - high: 매주, 매 수업처럼 반복 빈도가 명확히 높거나 '자주 진행한다'처럼 높은 빈도가 명시된 경우
 - medium: 격주, 월 1~2회처럼 중간 빈도가 명확한 경우
 - low: 학기 중 1~2회처럼 횟수가 명확히 적은 경우
@@ -152,7 +158,7 @@ instructions = """
   - 토론 주제나 진행 방식을 언급한 것만으로 discussion을 추출하지 않는다.
   - 실제 토론 활동이 진행된다는 사실이 명시된 경우에만 discussion을 추출한다.
   - 수업 운영 방식의 자유로움과 실제 토론 활동 여부를 구분한다.
-- team_project: 팀 프로젝트
+- team_project: 팀 프로젝트. 존재가 명확하면 value=project로 추출한다.
 - group_assignment: 조별 과제. value=assignment로 추출한다.
 - individual_assignment: category=individual_learning, 개인 과제
   - 개인 보고서는 value=report로 추출한다.
@@ -167,6 +173,8 @@ instructions = """
   - 피드백 제공은 평가 방식(assessment)이 아닌 교수자의 지도 및 소통 특성이다.
   - 제공 사실이 명시되면 value=provided로 추출한다.
   - 제공하지 않는다고 명시되면 value=not_provided로 추출한다.
+  - 피드백 제공 여부에 대한 평가가 명시되면 status=present로 처리한다.
+  - 피드백 미제공도 status=present, value=not_provided로 기록한다.
   - 제공 여부 자체가 혼재된 경우에만 value=mixed로 추출한다.
   - 피드백의 구체성이나 상세함이 부족하다는 이유만으로 mixed로 분류하지 않는다.
 - difficulty: 강의 전반의 난이도
@@ -174,8 +182,19 @@ instructions = """
   - 어렵다고 명시되면 value=hard로 추출한다.
   - 쉬운 부분과 어려운 부분이 함께 언급되면 value=mixed로 추출한다.
   - 과제 부담 및 시험 난이도와 구분한다.
+- assessment_style: 성적 평가 방식의 중심성
+  - 시험 또는 퀴즈 중심 평가가 명확하면 value=exam으로 추출한다.
+  - 과제, 보고서 등 과제형 평가 중심이 명확하면 value=assignment로 추출한다.
+  - 발표와 팀 프로젝트는 실제 성적 평가에 반영된다는 근거가 있을 때 과제형 평가에 포함한다.
+  - 시험형 평가와 과제형 평가의 비중이 비슷하다고 명시되면 value=mixed로 추출한다.
+  - 시험과 과제가 모두 존재한다는 사실만으로 mixed라고 판단하지 않는다.
+  - 시험 난이도, 과제량, 활동 빈도만으로 평가 중심성을 추측하지 않는다.
+  - 평가 중심성이 명확하지 않으면 해당 특성을 추출하지 않는다.
+  - status=present, frequency=unknown, count=null로 처리한다.
+  - evidence에는 평가 중심성을 판단할 수 있는 원문 근거를 포함한다.
 - exam: 시험의 존재 및 유형
-  - 시험 자체가 언급되면 exam present를 추출한다.
+  - 시험의 존재가 명시되면 exam present를 추출한다.
+  - 시험이 없다고 명시되면 exam absent로 추출한다.
 - exam_difficulty: category=assessment, 시험 자체의 난이도
   - 쉽다고 명시되면 value=easy로 추출한다.
   - 보통이라고 명시되면 value=medium으로 추출한다.
@@ -188,12 +207,18 @@ instructions = """
 - pace: 진도 속도
 - class_style: 이론 중심은 value=theory, 실습 중심은 value=practice, 이론과 실습 병행은 value=mixed로 추출한다. practical은 사용하지 않는다.
 - professor_kindness: 교수자의 친절도
+- student_care: 학생의 상황 및 의견에 대한 배려
+  - 학생의 개인 사정을 배려하거나 의견을 적극적으로 반영하면 value=considerate로 추출한다.
+  - 학생의 상황을 배려하지 않거나 의견을 반영하지 않는다고 명시되면 value=insufficient로 추출한다.
+  - 긍정적 사례와 부정적 사례가 함께 언급되면 value=mixed로 추출한다.
 - question_response: 질문에 대한 응답
   - value=active: 응답이 적극적이거나 충분하다고 명시된 경우
   - value=insufficient: 응답하지 않거나 답변이 부족하다고 명시된 경우
+  - 질문 응답에 대한 평가가 명시되면 status=present로 처리한다.
+  - 질문에 응답하지 않는 경우도 status=present, value=insufficient로 기록한다.
   - value=mixed: 적극적인 응답과 부족한 응답이 함께 언급된 경우
   - 단순히 답변이 제공되었다는 사실만으로 active라고 판단하지 않는다.
-  - class_structure: 수업 운영 구조
+- class_structure: 수업 운영 구조
   - class_structure의 frequency는 수업 운영 구조 자체의 발생 빈도를 의미하지 않는다.
   - '매주 정해진 순서'처럼 수업 진행 주기만 언급된 경우 frequency=unknown으로 둔다.
   - value=free: 자유로운 토론·참여·수업 진행 방식이 명시된 경우
@@ -403,6 +428,16 @@ def validate_results(result, input_reviews):
                     errors.append(f"{prefix}: absent frequency 오류")
                 if value is not None or feature["count"] is not None:
                     errors.append(f"{prefix}: absent value/count 오류")
+
+            if name == "assessment_style":
+                if feature["status"] != "present":
+                    errors.append(f"{prefix}: invalid assessment_style status")
+                if value not in FEATURE_VALUES[name]:
+                    errors.append(f"{prefix}: invalid assessment_style value")
+                if feature["frequency"] != "unknown":
+                    errors.append(f"{prefix}: invalid assessment_style frequency")
+                if feature["count"] is not None:
+                    errors.append(f"{prefix}: invalid assessment_style count")
 
             count = feature["count"]
             if count is not None and (type(count) is not int or count < 0):
