@@ -52,6 +52,22 @@ def call_api_with_retry(client, **kwargs):
             return raw.parse()
 
         except RateLimitError as error:
+            import json
+
+            body = error.body
+            if isinstance(body, dict):
+                body = body.get("error", body)
+
+            details = body if isinstance(body, dict) else {}
+
+            print("===== OPENAI ERROR DETAILS =====", flush=True)
+            print(json.dumps({
+                "error.type": details.get("type", getattr(error, "type", None)),
+                "error.code": details.get("code", getattr(error, "code", None)),
+                "error.message": details.get("message", str(error)),
+                "x-request-id": error.response.headers.get("x-request-id")
+            }, ensure_ascii=True, indent=4), flush=True)
+            print("================================", flush=True)
             print_rate_limits(error.response.headers)
             print("OpenAI API rate limit exceeded.")
             raise
