@@ -2,6 +2,7 @@ import re
 from fastapi import FastAPI, HTTPException, Response
 from .api_retry import request_rate_limit_headers
 from openai import RateLimitError
+from .gemini_api import GeminiRateLimitError, GeminiAPIError
 from pydantic import BaseModel
 from typing import Optional
 from .course_review_aggregator import aggregate_reviews
@@ -60,6 +61,19 @@ def analyze(request: AnalysisRequest, response: Response = None):
             "aggregated_results": aggregated_result["results"],
             "correction_logs": analysis_result["correction_logs"]
         }
+
+    except GeminiRateLimitError:
+        raise HTTPException(
+            status_code=429,
+            detail="Gemini API rate limit exceeded. Please retry later.",
+            headers=dict(captured)
+        )
+
+    except GeminiAPIError:
+        raise HTTPException(
+            status_code=502,
+            detail="Gemini API request failed."
+        )
 
     except RateLimitError as error:
         headers = dict(captured)

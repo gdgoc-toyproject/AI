@@ -1,12 +1,24 @@
+import os
 import json
 from openai import OpenAI
 from dotenv import load_dotenv
-from .api_retry import call_api_with_retry
+from .api_retry import call_api_with_retry as call_openai_with_retry
+from .gemini_api import call_gemini_with_retry
 
 load_dotenv()
 
-client = OpenAI(max_retries=0, timeout=60.0)
-MODEL = "gpt-6-luna"
+PROVIDER = os.getenv("LLM_PROVIDER", "openai").strip().lower()
+
+if PROVIDER == "gemini":
+    client = None
+    MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    call_api_with_retry = call_gemini_with_retry
+elif PROVIDER == "openai":
+    client = OpenAI(max_retries=0, timeout=60.0)
+    MODEL = "gpt-6-luna"
+    call_api_with_retry = call_openai_with_retry
+else:
+    raise ValueError(f"Unsupported LLM_PROVIDER: {PROVIDER}")
 
 FEATURE_CATEGORY = {
     "presentation_repeated": "participation",
