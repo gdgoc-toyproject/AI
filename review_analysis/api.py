@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException
+import re
+from fastapi import FastAPI, HTTPException, Response
+from .api_retry import request_rate_limit_headers
 from openai import RateLimitError
 from pydantic import BaseModel
 from typing import Optional
@@ -32,11 +34,14 @@ def root():
     }
 
 @app.post("/api/v1/reviews/analyze")
-def analyze(request: AnalysisRequest):
+def analyze(request: AnalysisRequest, response: Response = None):
     reviews = [
         review.model_dump()
         for review in request.reviews
     ]
+
+    captured = {}
+    token = request_rate_limit_headers.set(captured)
 
     try:
         analysis_result = analyze_reviews(reviews)
@@ -46,6 +51,9 @@ def analyze(request: AnalysisRequest):
             analysis_result
         )
 
+        if response is not None:
+            response.headers.update(captured)
+
         return {
             "message": "강의평 분석 및 집계가 완료되었습니다.",
             "analysis_results": analysis_result["results"],
@@ -53,10 +61,21 @@ def analyze(request: AnalysisRequest):
             "correction_logs": analysis_result["correction_logs"]
         }
 
-    except RateLimitError:
+    except RateLimitError as error:
+        headers = dict(captured)
+
+        if "retry-after" not in headers:
+            match = re.search(
+                r"Please try again in\s+((?:\d+(?:\.\d+)?[dhms])+)",
+                str(error)
+            )
+            if match:
+                headers["x-ai-retry-in"] = match.group(1)
+
         raise HTTPException(
             status_code=429,
-            detail="OpenAI API rate limit exceeded. Please retry later."
+            detail="OpenAI API rate limit exceeded. Please retry later.",
+            headers=headers
         )
 
     except ValueError as error:
@@ -65,3 +84,5 @@ def analyze(request: AnalysisRequest):
             detail=str(error)
         )
 
+    finally:
+        request_rate_limit_headers.reset(token)

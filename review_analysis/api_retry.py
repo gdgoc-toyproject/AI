@@ -1,4 +1,10 @@
 import time
+from contextvars import ContextVar
+
+request_rate_limit_headers = ContextVar(
+    "request_rate_limit_headers",
+    default=None
+)
 from openai import (
     APIConnectionError,
     APITimeoutError,
@@ -18,6 +24,16 @@ def print_rate_limits(headers):
         "retry-after",
         "retry-after-ms",
     ]
+
+    captured = request_rate_limit_headers.get()
+
+    if captured is not None:
+        captured.clear()
+        captured.update({
+            key: str(headers.get(key))
+            for key in keys
+            if headers.get(key) is not None
+        })
 
     print("===== API RATE LIMIT INFO =====")
     for key in keys:
