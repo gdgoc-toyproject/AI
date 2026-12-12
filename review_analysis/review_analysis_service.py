@@ -1,12 +1,24 @@
+import os
 import json
 from openai import OpenAI
 from dotenv import load_dotenv
-from .api_retry import call_api_with_retry
+from .api_retry import call_api_with_retry as call_openai_with_retry
+from .gemini_api import call_gemini_with_retry
 
 load_dotenv()
 
-client = OpenAI(max_retries=0, timeout=60.0)
-MODEL = "gpt-6-luna"
+PROVIDER = os.getenv("LLM_PROVIDER", "openai").strip().lower()
+
+if PROVIDER == "gemini":
+    client = None
+    MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    call_api_with_retry = call_gemini_with_retry
+elif PROVIDER == "openai":
+    client = OpenAI(max_retries=0, timeout=60.0)
+    MODEL = "gpt-6-luna"
+    call_api_with_retry = call_openai_with_retry
+else:
+    raise ValueError(f"Unsupported LLM_PROVIDER: {PROVIDER}")
 
 FEATURE_CATEGORY = {
     "presentation_repeated": "participation",
@@ -236,6 +248,23 @@ instructions = """
 - 해당 조건에 부합하지 않는다는 명확한 근거가 있을 때만 absent로 추출한다.
 - 판단 근거가 부족하거나 언급되지 않은 경우 추출하지 않는다.
 - 동일 리뷰에서 동일 특성이 반복되어도 한 번만 추출한다.
+[복수 특성 추출 및 판단 보완]
+- 하나의 문장이 여러 특성의 근거가 되면 해당 특성을 모두 각각 추출한다.
+- assessment_style을 추출하더라도 실제 시험, 발표, 팀 프로젝트, 과제 등의 개별 특성을 생략하지 않는다.
+- 시험의 성적 반영 비중이 높거나 시험 중심 평가라고 명시되면 assessment_style의 exam을 추출한다.
+- 시험 비중이나 시험 횟수가 명시되면 exam present도 별도로 추출한다.
+- 시험 횟수나 난이도만으로 평가 중심성을 판단하지 않는다.
+- 발표가 없거나 한 번만 진행된다고 명시되면 presentation_repeated absent를 추출한다.
+- 발표의 반복 빈도가 명확하면 presentation과 presentation_repeated를 모두 추출한다.
+- 매주 또는 정기적으로 개인 과제나 조별 과제를 진행하면 assignment_regular present를 추출한다.
+- 팀 프로젝트 결과물과 발표가 평가에 사용되면 assessment_style과 함께 team_project 및 presentation을 각각 추출한다.
+- 질문에 친절하게 답변한다는 표현만으로 question_response의 active를 판단하지 않는다. 친절도와 응답의 적극성 및 충분성을 구분한다.
+- 활동의 존재 자체가 불확실한 추측이나 기억에 의존하는 경우 해당 활동을 추출하지 않는다.
+- 활동의 존재는 확실하지만 빈도만 불확실하면 frequency=unknown으로 처리한다.
+- 과제와 시험으로 인한 전체 학습 부담만으로 exam_heavy를 추출하지 않는다.
+- 시험형 평가와 과제형 평가의 성적 반영 비중이 비슷하다고 명시되면 assessment_style mixed를 반드시 추출한다.
+- 평가 방식이 여러 가지라는 사실만으로 mixed를 추출하지 않는다.
+
 [부정 및 예외]
 - '시험은 없다'는 exam의 absent로 처리한다.
 - '중간고사는 없지만 기말고사는 있다'는 exam present로 처리한다.
@@ -449,6 +478,132 @@ def validate_results(result, input_reviews):
 
     return errors
 
+
+def complete_explicit_features(result, input_reviews, correction_logs):
+    import re
+
+    sources = {
+        r["review_id"]: r["content"]
+        for r in input_reviews
+    }
+
+    for review in result["results"]:
+        rid = review["review_id"]
+        source = sources[rid]
+        features = review["features"]
+
+        for feature in features:
+            evidence = feature.get("evidence")
+
+            if not isinstance(evidence, str):
+                continue
+
+            if evidence in source:
+                continue
+
+            parts = [
+                p.strip()
+                for p in re.split(r"(?:\.{3,}|…+)", evidence)
+                if p.strip()
+            ]
+
+            if len(parts) < 2:
+                continue
+
+            if not all(source.count(p) == 1 for p in parts):
+                continue
+
+            positions = [source.index(p) for p in parts]
+
+            if not all(
+                a + len(p) <= b
+                for a, p, b in zip(
+                    positions, parts, positions[1:]
+                )
+            ):
+                continue
+
+            restored = source[
+                positions[0]:positions[-1] + len(parts[-1])
+            ]
+
+            feature["evidence"] = restored
+            correction_logs.append(
+                f"{rid} / {feature['feature']}: evidence restored"
+            )
+
+
+        for feature in features:
+            evidence = feature.get("evidence", "")
+
+            if (
+                feature["feature"] == "quiz"
+                and feature["status"] == "present"
+                and feature.get("value") is None
+                and isinstance(evidence, str)
+                and evidence in source
+                and re.search(r"온라인\s*퀴즈", evidence)
+                and not re.search(r"아니|않|없|대신", evidence)
+            ):
+                feature["value"] = "online"
+                correction_logs.append(
+                    f"{rid} / quiz: explicit online type completed"
+                )
+
+        existing = {f["feature"] for f in features}
+
+        def add(name, status, evidence, value=None):
+            if name in existing or not evidence or evidence not in source:
+                return
+
+            features.append({
+                "category": FEATURE_CATEGORY[name],
+                "feature": name,
+                "status": status,
+                "frequency": "unknown",
+                "value": value,
+                "count": None,
+                "evidence": evidence
+            })
+
+            existing.add(name)
+            correction_logs.append(
+                f"{rid} / {name}: explicit feature completed"
+            )
+
+        for feature in list(features):
+            name = feature["feature"]
+            status = feature["status"]
+            evidence = feature["evidence"]
+
+            if name == "presentation":
+                if status == "absent":
+                    add("presentation_repeated", "absent", evidence)
+                elif status == "present":
+                    if feature.get("count") == 1:
+                        add("presentation_repeated", "absent", evidence)
+                    elif feature["frequency"] in ("high", "medium"):
+                        add("presentation_repeated", "present", evidence)
+
+            if name in ("group_assignment", "individual_assignment"):
+                if status == "present" and re.search(
+                    r"매주|정기적으로|매\s*수업",
+                    evidence
+                ):
+                    add("assignment_regular", "present", evidence)
+
+            if name == "exam_heavy" and status == "present":
+                add("exam", "present", evidence)
+
+                if re.search(
+                    r"시험\s*비중이?\s*(?:매우\s*)?높",
+                    evidence
+                ) and not re.search(r"않|아니", evidence):
+                    add("assessment_style", "present", evidence, "exam")
+
+    return result
+
+
 def _analyze_batch(input_reviews):
     """리뷰 목록을 AI로 분석하고 보정 및 검증한 결과를 반환한다."""
 
@@ -479,6 +634,10 @@ def _analyze_batch(input_reviews):
 
     correction_logs = []
     normalized_result = normalize_results(raw_result, correction_logs)
+    normalized_result = complete_explicit_features(
+        normalized_result, input_reviews, correction_logs
+    )
+
 
     validation_reviews = [
         {
