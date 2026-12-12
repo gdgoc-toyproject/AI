@@ -114,8 +114,8 @@ class AGRecommenderTests(unittest.TestCase):
         section, = result["insufficient_data"]
         self.assertEqual(section["score_unavailable_reason"], "section_insufficient_data")
         self.assertEqual((course["analysis_scope"], course["section_id"]), ("course", None))
-        self.assertAlmostEqual(course["data_coverage"], 3 / 7)
-        self.assertAlmostEqual(course["match_score"], 625 / 9)
+        self.assertAlmostEqual(course["data_coverage"], 4 / 7)
+        self.assertAlmostEqual(course["match_score"], 775 / 12)
 
     def test_invalid_scores_are_rejected(self):
         candidate = _section(1, self.student.copy())

@@ -116,7 +116,7 @@ class CourseFeaturesTests(unittest.TestCase):
         self.assertEqual(course["nlp_scores"], dict.fromkeys("ABCDEFG"))
         self.assertEqual(
             course["scores"],
-            {"A": 5.0, "B": None, "C": None, "D": 2.0, "E": None, "F": None, "G": 11 / 3},
+            {"A": 5.0, "B": None, "C": None, "D": 2.0, "E": 5, "F": None, "G": 11 / 3},
         )
         self.assertEqual(course["dimensions"]["D"]["score_evidence"], [
             {"feature": "class_style", "field": "value_distribution", "label": "theory", "count": 1, "score": 1},
@@ -173,6 +173,8 @@ class CourseFeaturesTests(unittest.TestCase):
         aggregate = self.response["aggregated_results"][0]
         aggregate["features"]["discussion"]["frequency_distribution"] = {"unknown": 1}
         aggregate["features"]["class_style"]["value_distribution"] = {"unknown": 1, "practical": 1}
+        for name in ("question_response", "feedback"):
+            aggregate["features"][name]["value_distribution"] = {"unknown": 1}
         course, = convert_nlp_response(self.response)["course_results"]
         for dimension in "ABDEF":
             with self.subTest(dimension=dimension):

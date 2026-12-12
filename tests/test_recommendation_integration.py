@@ -83,11 +83,11 @@ class RecommendationIntegrationTests(unittest.TestCase):
         result = _recommend({"A": 4}, converted["course_results"], importance={"A": 5})
         course, = result["recommendations"]
         self.assertEqual((course["analysis_scope"], course["section_id"]), ("course", None))
-        self.assertEqual(set(course["dimension_scores"]), set("ADG"))
-        self.assertEqual(set(course["missing_reasons"]), set("BCEF"))
+        self.assertEqual(set(course["dimension_scores"]), set("ADEG"))
+        self.assertEqual(set(course["missing_reasons"]), set("BCF"))
         self.assertEqual(course["missing_reasons"]["C"], "no_mapped_feature_statistics")
-        self.assertAlmostEqual(course["data_coverage"], 7 / 11)
-        self.assertAlmostEqual(course["match_score"], 1600 / 21)
+        self.assertAlmostEqual(course["data_coverage"], 8 / 11)
+        self.assertAlmostEqual(course["match_score"], 1750 / 24)
         self.assertEqual([reason.split()[0] for reason in course["recommendation_reason"]], ["G"])
 
     def test_questionnaire_importance_reorders_synthetic_sections(self):

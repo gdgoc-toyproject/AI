@@ -15,7 +15,12 @@ DIMENSION_FEATURES = {
     "C": (("assessment", "assessment_style"),),
     "D": (("class_method", "class_style"),),
     "E": (("instructor", "question_response"), ("instructor", "feedback")),
-    "F": (),
+    "F": (
+        ("difficulty", "difficulty"),
+        ("assessment", "exam_difficulty"),
+        ("difficulty", "workload"),
+        ("difficulty", "pace"),
+    ),
     "G": (("class_method", "class_structure"),),
 }
 
@@ -25,8 +30,16 @@ ACTIVITY_FREQUENCY_RULES = {"frequency_distribution": {"low": 2, "medium": 3, "h
 SCORE_RULES = {
     "C": {"value_distribution": {"exam": 1, "mixed": 3, "assignment": 5}},
     "D": {"value_distribution": {"theory": 1, "mixed": 3, "practice": 5}},
-    "F": {"frequency_distribution": {"low": 1, "medium": 3, "high": 5}},
     "G": {"value_distribution": {"free": 1, "structured": 5}},
+}
+
+FEATURE_VALUES = {
+    "question_response": {"insufficient": 1, "mixed": 3, "active": 5},
+    "feedback": {"not_provided": 1, "mixed": 3, "provided": 5},
+    "difficulty": {"easy": 1, "medium": 3, "mixed": 3, "hard": 5},
+    "exam_difficulty": {"easy": 1, "medium": 3, "hard": 5},
+    "workload": {"low": 1, "medium": 3, "high": 5},
+    "pace": {"slow": 1, "medium": 3, "fast": 5},
 }
 
 
@@ -201,7 +214,13 @@ def _convert_aggregate(aggregate, index):
         elif dimension in ("A", "B"):
             score, evidence = _activity_score(features, sources, len(source_features))
         else:
-            evidence = _score_evidence(features, sources, SCORE_RULES.get(dimension, {}))
+            if dimension in ("E", "F"):
+                evidence = []
+                for name in sources:
+                    rules = {"value_distribution": FEATURE_VALUES[name]}
+                    evidence.extend(_score_evidence(features, (name,), rules))
+            else:
+                evidence = _score_evidence(features, sources, SCORE_RULES[dimension])
             score = _weighted_score(evidence) if evidence else None
         if result["insufficient_data"]:
             status = "insufficient_data"
@@ -212,10 +231,7 @@ def _convert_aggregate(aggregate, index):
             reason = None
         elif sources:
             status = "conversion_rule_required"
-            reason = (
-                "no_scorable_labels" if dimension in ("A", "B") or dimension in SCORE_RULES
-                else "no_confirmed_conversion_rule"
-            )
+            reason = "no_scorable_labels"
         else:
             status = "no_evidence"
             reason = "no_mapped_feature_statistics"

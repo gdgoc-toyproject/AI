@@ -154,7 +154,7 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
 
 최신 샘플의 `aggregated_results[*].avoidance_counts`에는 회피 코드를 키로, 해당 과목 또는 분반의 고유 관련 후기 수를 값으로 담습니다. 값은 음이 아닌 정수 또는 `null`입니다. `0`은 관련 없음이 명시된 경우, `null`은 근거가 불명확하거나 없는 경우입니다. 이전 응답처럼 객체가 없거나 일부 키가 누락되어도 사용할 수 있습니다. 추천은 NLP가 집계한 수를 사용하며 분반에 근거가 없을 때 다른 분반이나 과목 집계에서 가져오지 않습니다.
 
-두 공급 방식 모두 `convert_nlp_response`와 `recommend_ag`를 사용합니다. D는 `class_style`, G는 `class_structure`의 값 분포를 사용하며 C·E·F는 기존 결측 처리 정책을 따릅니다.
+두 공급 방식 모두 `convert_nlp_response`와 `recommend_ag`를 사용합니다. D는 `class_style`, G는 `class_structure`의 값 분포를 사용합니다.
 
 #### A·B 성향 점수 (기획 확인 전 제안 기준)
 
@@ -174,6 +174,23 @@ A·B 점수는 설문 선호도와 비교하는 데 사용합니다. 회피 감�
 C는 평가 방식의 중심성을 나타냅니다. NLP의 `assessment` 카테고리에서 `features.assessment_style.value_distribution`을 읽어 `exam`은 1점, `mixed`는 3점, `assignment`는 5점으로 계산합니다. 각 값의 후기 수를 가중치로 사용합니다. 예를 들어 `exam` 2건과 `assignment` 3건이면 `(1×2 + 5×3) / 5 = 3.4`점입니다.
 
 미추출 값과 `unknown`은 가중 평균에서 제외합니다. 인정되는 값의 후기 수가 0이거나 해당 집계의 `insufficient_data`가 `true`이면 C 점수는 `null`이며 적합도 계산에서 제외됩니다. `EXAM_HEAVY` 회피 감점은 `avoidance_counts.EXAM_HEAVY`를 기준으로 적합도 계산 후 별도로 적용합니다.
+
+### E 교수자 소통과 F 학습 부담
+
+| 성향 | category.feature | 1점 | 3점 | 5점 |
+|---|---|---|---|---|
+| E | `instructor.question_response` | insufficient | mixed | active |
+| E | `instructor.feedback` | not_provided | mixed | provided |
+| F | `difficulty.difficulty` | easy | medium, mixed | hard |
+| F | `assessment.exam_difficulty` | easy | medium | hard |
+| F | `difficulty.workload` | low | medium | high |
+| F | `difficulty.pace` | slow | medium | fast |
+
+원본 NLP 점수가 `null`이어도 각 성향에 속한 특성의 `value_distribution`에서 **Σ(점수 × 관측 건수) / Σ관측 건수**를 계산합니다.
+한 후기에서 여러 특성이 추출되면 그 후기가 여러 번 반영될 수 있습니다. 예를 들어 난이도 easy 2건과 학습량 high 1건이면 F는 (1×2 + 5×1) / 3 ≈ 2.33점입니다.
+
+표에 없는 값과 `unknown`, category가 다른 특성은 분자와 분모에서 제외합니다. E에는 교수자 친절도와 학생 배려를 포함하지 않습니다.
+유효한 관측이 없는 성향은 `null`로 두고 적합도 계산에서 제외합니다. `insufficient_data`가 `true`인 집계는 모든 성향을 `null`로 둡니다.
 
 `data/samples/nlp_response_course101.json`은 백엔드에서 전달한 집계 전용 테스트 샘플입니다. 추천 API의 `nlp_response`는 `analysis_results`와 `aggregated_results`를 모두 요구합니다. 테스트에서는 후기별 분석을 추가로 만들어내지 않고 `analysis_results: []`를 붙인 요청으로 101번 1분반의 추천 및 회피 감점을 검증합니다.
 

@@ -99,7 +99,7 @@ class RecommendationApiTests(unittest.TestCase):
         preferred, = convert_nlp_response(self.payload["nlp_response"])["preferred_results"]
         self.assertFalse(preferred["insufficient_data"])
         self.assertEqual(preferred["analyzed_review_count"], 6)
-        self.assertEqual(preferred["scores"], dict.fromkeys("ABCDEFG") | {"B": 5})
+        self.assertEqual(preferred["scores"], dict.fromkeys("ABCDEFG") | {"B": 5, "E": 11 / 3, "F": 5})
         features = preferred["raw_features"]
         self.assertEqual(features["group_activity"]["frequency_distribution"]["high"], 1)
         section = next(row for row in aggregate_sample["aggregated_results"] if row["section_id"] == 1)
@@ -109,11 +109,12 @@ class RecommendationApiTests(unittest.TestCase):
         })["preferred_results"]
         self.assertEqual(activity_only["scores"]["B"], 5)
 
+        base = (3 * 75 + 275 / 3 + 2 * 75) / 6
         for codes, score, labels in (
-            ([], 75, ()),
-            (["TEAM_PROJECT"], 67.5, ("팀 프로젝트",)),
-            (["WEEKLY_ASSIGNMENT"], 67.5, ("주기적 과제",)),
-            (["TEAM_PROJECT", "WEEKLY_ASSIGNMENT"], 60, ("팀 프로젝트", "주기적 과제")),
+            ([], base, ()),
+            (["TEAM_PROJECT"], base - 7.5, ("팀 프로젝트",)),
+            (["WEEKLY_ASSIGNMENT"], base - 7.5, ("주기적 과제",)),
+            (["TEAM_PROJECT", "WEEKLY_ASSIGNMENT"], base - 15, ("팀 프로젝트", "주기적 과제")),
         ):
             with self.subTest(codes=codes):
                 self.payload["avoidances"] = codes
@@ -121,7 +122,7 @@ class RecommendationApiTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200, response.text)
                 row, = response.json()["recommendations"]
                 self.assertEqual((row["course_id"], row["section_id"], row["rank"]), (101, 1, 1))
-                self.assertEqual(row["match_score"], score)
+                self.assertAlmostEqual(row["match_score"], score)
                 self.assertEqual(row["cautions"], [
                     f"{label} 회피 항목: 관련 후기 1건 (항목별 감점 7.5점)." for label in labels
                 ])
@@ -252,9 +253,9 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         first, second = response.json()["recommendations"]
         self.assertEqual((first["course_id"], first["section_id"], first["rank"]), (103, 2, 1))
-        self.assertAlmostEqual(first["match_score"], 475 / 7)
+        self.assertAlmostEqual(first["match_score"], 665 / 9)
         self.assertEqual((second["course_id"], second["section_id"], second["rank"]), (101, 1, 2))
-        self.assertEqual(second["match_score"], 60)
+        self.assertAlmostEqual(second["match_score"], 565 / 9)
 
     def test_expanded_synthetic_reviews_are_grouped_by_professor(self):
         reviews_path = SAMPLE.parents[2] / "review_analysis" / "synthetic_reviews.json"
