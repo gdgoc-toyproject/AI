@@ -169,6 +169,12 @@ Spring Boot는 역문항도 원래 응답값으로 전송합니다. 기존 `scor
 
 A·B 점수는 설문 선호도와 비교하는 데 사용합니다. 회피 감점은 별도로 `avoidance_counts`를 사용해 적합도 계산 후 적용합니다. 예를 들어 발표 성향은 발표·토론의 빈도를 사용하고, 발표 회피 감점은 `avoidance_counts.PRESENTATION`을 사용합니다.
 
+#### C 성향 점수
+
+C는 평가 방식의 중심성을 나타냅니다. NLP의 `assessment` 카테고리에서 `features.assessment_style.value_distribution`을 읽어 `exam`은 1점, `mixed`는 3점, `assignment`는 5점으로 계산합니다. 각 값의 후기 수를 가중치로 사용합니다. 예를 들어 `exam` 2건과 `assignment` 3건이면 `(1×2 + 5×3) / 5 = 3.4`점입니다.
+
+미추출 값과 `unknown`은 가중 평균에서 제외합니다. 인정되는 값의 후기 수가 0이거나 해당 집계의 `insufficient_data`가 `true`이면 C 점수는 `null`이며 적합도 계산에서 제외됩니다. `EXAM_HEAVY` 회피 감점은 `avoidance_counts.EXAM_HEAVY`를 기준으로 적합도 계산 후 별도로 적용합니다.
+
 `data/samples/nlp_response_course101.json`은 백엔드에서 전달한 집계 전용 테스트 샘플입니다. 추천 API의 `nlp_response`는 `analysis_results`와 `aggregated_results`를 모두 요구합니다. 테스트에서는 후기별 분석을 추가로 만들어내지 않고 `analysis_results: []`를 붙인 요청으로 101번 1분반의 추천 및 회피 감점을 검증합니다.
 
 ### Spring Boot 호출 예시

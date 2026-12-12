@@ -12,7 +12,7 @@ DIMENSION_FEATURES = {
         ("collaboration", "group_assignment"),
         ("collaboration", "group_activity"),
     ),
-    "C": (),
+    "C": (("assessment", "assessment_style"),),
     "D": (("class_method", "class_style"),),
     "E": (("instructor", "question_response"), ("instructor", "feedback")),
     "F": (),
@@ -23,6 +23,7 @@ DIMENSION_FEATURES = {
 # registered for that dimension in DIMENSION_FEATURES.
 ACTIVITY_FREQUENCY_RULES = {"frequency_distribution": {"low": 2, "medium": 3, "high": 5}}
 SCORE_RULES = {
+    "C": {"value_distribution": {"exam": 1, "mixed": 3, "assignment": 5}},
     "D": {"value_distribution": {"theory": 1, "mixed": 3, "practice": 5}},
     "F": {"frequency_distribution": {"low": 1, "medium": 3, "high": 5}},
     "G": {"value_distribution": {"free": 1, "structured": 5}},

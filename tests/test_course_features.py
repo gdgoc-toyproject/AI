@@ -138,6 +138,37 @@ class CourseFeaturesTests(unittest.TestCase):
             {"low": 1, "medium": 2, "high": 1},
         )
 
+    def test_assessment_style_scores_use_review_counts(self):
+        aggregate = self.response["aggregated_results"][0]
+        for distribution, expected in (
+            ({"exam": 1}, 1),
+            ({"mixed": 2}, 3),
+            ({"assignment": 1}, 5),
+            ({"exam": 2, "assignment": 3, "unknown": 1}, 3.4),
+            ({"unknown": 1}, None),
+            ({}, None),
+        ):
+            with self.subTest(distribution=distribution):
+                aggregate["review_count"] = aggregate["analyzed_review_count"] = 6
+                count = sum(distribution.values())
+                aggregate["features"]["assessment_style"] = {
+                    "category": "assessment",
+                    "mention_count": count,
+                    "present_count": count,
+                    "absent_count": 0,
+                    "frequency_distribution": {"unknown": count},
+                    "value_distribution": distribution,
+                }
+                course, = convert_nlp_response(self.response)["course_results"]
+                self.assertEqual(course["scores"]["C"], expected)
+
+        aggregate["features"]["assessment_style"]["value_distribution"] = {"exam": 1}
+        aggregate["features"]["assessment_style"].update(mention_count=1, present_count=1)
+        aggregate["insufficient_data"] = True
+        course, = convert_nlp_response(self.response)["course_results"]
+        self.assertIsNone(course["scores"]["C"])
+        self.assertEqual(course["dimensions"]["C"]["score_status"], "insufficient_data")
+
     def test_unknown_and_unconfirmed_labels_never_supply_a_score(self):
         aggregate = self.response["aggregated_results"][0]
         aggregate["features"]["discussion"]["frequency_distribution"] = {"unknown": 1}

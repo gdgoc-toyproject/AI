@@ -51,6 +51,41 @@ class RecommendationApiTests(unittest.TestCase):
         checked_in = SAMPLE.parents[2] / "recommendation-openapi.json"
         self.assertEqual(schema, json.loads(checked_in.read_text(encoding="utf-8")))
 
+    def test_assessment_style_reranks_independently_of_exam_avoidance(self):
+        nlp = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))
+        self.payload.update(
+            nlp_response=nlp,
+            answers=[
+                {"question_id": number, "answer": 1 if number % 4 == 0 else 5}
+                for number in range(1, 29)
+            ],
+            importance_weights=[{"question_id": number, "weight": 1} for number in range(1, 8)],
+        )
+
+        def ranked_scores():
+            response = self.post()
+            self.assertEqual(response.status_code, 200, response.text)
+            return [
+                (row["section_id"], row["professor_id"], row["match_score"])
+                for row in response.json()["recommendations"]
+            ]
+
+        self.assertEqual(ranked_scores(), [(1, 15, 100), (2, 15, 37.5)])
+
+        for aggregate, style in zip(nlp["aggregated_results"], ("exam", "assignment")):
+            aggregate["features"]["assessment_style"] = {
+                "category": "assessment",
+                "mention_count": 1,
+                "present_count": 1,
+                "absent_count": 0,
+                "frequency_distribution": {"unknown": 1},
+                "value_distribution": {style: 1},
+            }
+        self.assertEqual(ranked_scores(), [(2, 15, 68.75), (1, 15, 50)])
+
+        self.payload["avoidances"] = ["EXAM_HEAVY"]
+        self.assertEqual(ranked_scores(), [(2, 15, 68.75), (1, 15, 35)])
+
     def test_course_101_aggregate_sample_through_http(self):
         aggregate_sample = json.loads(COURSE_101_SAMPLE.read_text(encoding="utf-8-sig"))
         self.assertNotIn("analysis_results", aggregate_sample)
