@@ -584,6 +584,39 @@ def complete_explicit_features(result, input_reviews, correction_logs):
                         add("presentation_repeated", "absent", evidence)
                     elif feature["frequency"] in ("high", "medium"):
                         add("presentation_repeated", "present", evidence)
+                    elif isinstance(evidence, str) and evidence and evidence in source:
+                        context = evidence
+
+                        if source.count(evidence) == 1:
+                            start = source.index(evidence)
+                            for sentence in re.finditer(r"[^.!?。！？\n]+", source):
+                                if sentence.start() <= start and start + len(evidence) <= sentence.end():
+                                    context = sentence.group().strip()
+                                    break
+
+                        repeated = re.search(
+                            r"발표(?:가|를|도|는|은|만)?\s*"
+                            r"(?:여러\s*(?:번|차례)|수\s*차례|두\s*(?:번|차례)|"
+                            r"(?:[2-9]|[1-9]\d+)\s*(?:번|회|차례))\s*"
+                            r"(?:있|했|하|진행)",
+                            context
+                        )
+
+                        uncertain = re.search(
+                            r"없|않|아니|못|기억|것\s*같|듯|아마|예정|했으면|있으면|"
+                            r"(?:있을|할|진행할|했을)\s*줄|"
+                            r"(?:있을|할|진행할)\s*수도|"
+                            r"실제로\s*(?:딱\s*)?(?:한|1)\s*(?:번|회|차례)\s*만",
+                            context
+                        )
+
+                        count = feature.get("count")
+
+                        if not uncertain:
+                            if repeated:
+                                add("presentation_repeated", "present", context)
+                            elif type(count) is int and count >= 2:
+                                add("presentation_repeated", "present", evidence)
 
             if name in ("group_assignment", "individual_assignment"):
                 if status == "present" and re.search(
