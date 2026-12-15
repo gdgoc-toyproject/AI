@@ -172,7 +172,7 @@ def _explanations(fits, importance):
     # Fits are inserted in A–G order, so stable sorting resolves equal weights.
     ordered = sorted(fits, key=importance.__getitem__, reverse=True)
     reasons = [
-        f"{DIMENSION_LABELS[dimension]} 성향이 학생 성향과 잘 맞습니다 (적합도 {float(fits[dimension]):.2f}점)."
+        f"- {DIMENSION_LABELS[dimension]} 성향 {float(fits[dimension]):.2f}점"
         for dimension in ordered if fits[dimension] >= REASON_THRESHOLD
     ]
     cautions = [

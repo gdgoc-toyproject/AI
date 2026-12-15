@@ -330,7 +330,7 @@ class RecommendationApiTests(unittest.TestCase):
                 "professor_id": original["professor_id"],
                 "rank": original["rank"],
                 "match_score": original["match_score"],
-                "reason": " ".join(original["recommendation_reason"]),
+                "reason": "\n".join(original["recommendation_reason"]),
                 "cautions": original["cautions"],
             })
         self.payload["user_id"] = 999
@@ -377,7 +377,7 @@ class RecommendationApiTests(unittest.TestCase):
                 "professor_id": row["professor_id"],
                 "rank": row["rank"],
                 "match_score": row["match_score"],
-                "reason": " ".join(row["recommendation_reason"]),
+                "reason": "\n".join(row["recommendation_reason"]),
                 "cautions": row["cautions"],
             }
             for row in expected

@@ -140,7 +140,7 @@ class AGRecommenderTests(unittest.TestCase):
             candidate = _section(1, scores)
             candidate["unscoped_evidence"] = ["인용하면 안 되는 리뷰"]
             ranked, = recommend_ag(self.student, weights, [candidate])["recommendations"]
-            self.assertEqual([text.partition(" 성향")[0] for text in ranked[field]],
+            self.assertEqual([text.removeprefix("- ").partition(" 성향")[0] for text in ranked[field]],
                              ["협업 방식", "수업 운영 방식", "평가 방식"])
             self.assertEqual(ranked[other], [])
             self.assertTrue(all("인용하면 안 되는 리뷰" not in reason for reason in ranked[field]))
@@ -151,7 +151,7 @@ class AGRecommenderTests(unittest.TestCase):
     def test_explanation_thresholds(self):
         candidate = _section(1, dict.fromkeys(DIMENSIONS) | {"A": 1.8, "B": 3, "C": 3.01})
         ranked, = recommend_ag(self.student, self.weights, [candidate])["recommendations"]
-        self.assertEqual(ranked["recommendation_reason"], ["발표·토론 성향이 학생 성향과 잘 맞습니다 (적합도 80.00점)."])
+        self.assertEqual(ranked["recommendation_reason"], ["- 발표·토론 성향 80.00점"])
         self.assertEqual(ranked["cautions"], ["평가 방식 성향은 학생 성향과 차이가 큽니다 (적합도 49.75점)."])
 
     def test_display_labels_and_precision(self):
@@ -164,7 +164,7 @@ class AGRecommenderTests(unittest.TestCase):
                     if score == 3.5:
                         self.assertEqual(row["cautions"], [f"{label} 성향은 학생 성향과 차이가 큽니다 (적합도 {fit}점)."])
                     else:
-                        self.assertEqual(row["recommendation_reason"], [f"{label} 성향이 학생 성향과 잘 맞습니다 (적합도 {fit}점)."])
+                        self.assertEqual(row["recommendation_reason"], [f"- {label} 성향 {fit}점"])
 
     def test_avoid_selection_validation_and_default_policy(self):
         catalog = ["one", "two", "three", "four", "five"]

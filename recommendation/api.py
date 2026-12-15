@@ -176,7 +176,7 @@ def create_app(*, top_n: int | None = None) -> FastAPI:
                 professor_id=row["professor_id"],
                 rank=row["rank"],
                 match_score=row["match_score"],
-                reason=" ".join(row["recommendation_reason"]),
+                reason="\n".join(row["recommendation_reason"]),
                 cautions=row["cautions"],
             )
             for row in ranked
