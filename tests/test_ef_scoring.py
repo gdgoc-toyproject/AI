@@ -112,7 +112,7 @@ class GeminiReplayTests(unittest.TestCase):
                          [(1, 103, 17, 2), (2, 104, 18, 1), (3, 101, 15, 1), (4, 103, 17, 1), (5, 102, 16, 1)])
         for row, score in zip(rows, (79, 60, 50, 47.5, 125 / 3)):
             self.assertAlmostEqual(row["match_score"], score)
-        self.assertIn("F ", rows[0]["reason"])
+        self.assertIn("학습 부담 성향이", rows[0]["reason"])
         self.assertEqual(rows[0]["cautions"], [])
         self.assertEqual(sum("7.5" in warning for warning in rows[2]["cautions"]), 2)
 

@@ -88,7 +88,7 @@ class RecommendationIntegrationTests(unittest.TestCase):
         self.assertEqual(course["missing_reasons"]["C"], "no_mapped_feature_statistics")
         self.assertAlmostEqual(course["data_coverage"], 8 / 11)
         self.assertAlmostEqual(course["match_score"], 1750 / 24)
-        self.assertEqual([reason.split()[0] for reason in course["recommendation_reason"]], ["G"])
+        self.assertEqual([reason.partition(" 성향")[0] for reason in course["recommendation_reason"]], ["수업 운영 방식"])
 
     def test_questionnaire_importance_reorders_synthetic_sections(self):
         sections = [_synthetic_section(1, A=1, B=5), _synthetic_section(2, A=4, B=1)]
@@ -125,8 +125,9 @@ class RecommendationIntegrationTests(unittest.TestCase):
         )
         ranked, = result["recommendations"]
         self.assertEqual((ranked["course_id"], ranked["section_id"]), (901, 2))
-        self.assertEqual([reason.split()[0] for reason in ranked["recommendation_reason"]], ["A", "D", "E"])
-        self.assertEqual([caution.split()[0] for caution in ranked["cautions"]], ["B"])
+        self.assertEqual([reason.partition(" 성향")[0] for reason in ranked["recommendation_reason"]],
+                         ["발표·토론", "이론·실습 방식", "교수자 소통"])
+        self.assertEqual([caution.partition(" 성향")[0] for caution in ranked["cautions"]], ["협업 방식"])
         self.assertEqual(ranked["missing_reasons"], {"C": "missing_course_score"})
         self.assertAlmostEqual(ranked["data_coverage"], 13 / 14)
         excluded, = result["excluded"]

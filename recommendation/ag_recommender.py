@@ -10,6 +10,15 @@ NO_AVOID_ITEM = "없음"
 REASON_THRESHOLD = 80
 CAUTION_THRESHOLD = 50
 MAX_EXPLANATIONS = 3
+DIMENSION_LABELS = {
+    "A": "발표·토론",
+    "B": "협업 방식",
+    "C": "평가 방식",
+    "D": "이론·실습 방식",
+    "E": "교수자 소통",
+    "F": "학습 부담",
+    "G": "수업 운영 방식",
+}
 AVOIDANCE_LABELS = {
     "PRESENTATION": "발표",
     "TEAM_PROJECT": "팀 프로젝트",
@@ -163,11 +172,11 @@ def _explanations(fits, importance):
     # Fits are inserted in A–G order, so stable sorting resolves equal weights.
     ordered = sorted(fits, key=importance.__getitem__, reverse=True)
     reasons = [
-        f"{dimension} 성향이 학생 성향과 잘 맞습니다 (적합도 {float(fits[dimension]):g}점)."
+        f"{DIMENSION_LABELS[dimension]} 성향이 학생 성향과 잘 맞습니다 (적합도 {float(fits[dimension]):.2f}점)."
         for dimension in ordered if fits[dimension] >= REASON_THRESHOLD
     ]
     cautions = [
-        f"{dimension} 성향은 학생 성향과 차이가 큽니다 (적합도 {float(fits[dimension]):g}점)."
+        f"{DIMENSION_LABELS[dimension]} 성향은 학생 성향과 차이가 큽니다 (적합도 {float(fits[dimension]):.2f}점)."
         for dimension in ordered if fits[dimension] < CAUTION_THRESHOLD
     ]
     return reasons[:MAX_EXPLANATIONS], cautions[:MAX_EXPLANATIONS]
