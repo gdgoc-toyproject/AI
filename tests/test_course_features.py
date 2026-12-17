@@ -38,7 +38,8 @@ class CourseFeaturesTests(unittest.TestCase):
         section["insufficient_data"] = False
         result = convert_nlp_response(self.response)
         self.assertTrue(course["features"])
-        preferred, = result["preferred_results"]
+        preferred, fallback = result["preferred_results"]
+        self.assertEqual(fallback, result["course_results"][0])
         self.assertEqual(preferred["section_id"], 1)
         self.assertEqual(preferred["raw_features"], {})
         self.assertEqual(preferred["dimensions"]["A"]["score_status"], "no_evidence")
@@ -59,15 +60,16 @@ class CourseFeaturesTests(unittest.TestCase):
         self.assertCountEqual([(row["section_id"], row["professor_id"]) for row in preferred],
                               [(1, 15), (1, 17), (None, 16)])
 
-    def test_mixed_sections_get_one_fallback_for_the_same_professor(self):
+    def test_mixed_sections_keep_only_scorable_sections_for_same_professor(self):
         course, section = self.response["aggregated_results"]
         self.response["aggregated_results"].extend([
-            dict(section, section_id=2), dict(section, section_id=3, insufficient_data=False),
+            dict(section, section_id=2, insufficient_data=False),
+            dict(section, section_id=3, insufficient_data=False),
             dict(section, professor_id=16), dict(course),
         ])
         preferred = convert_nlp_response(self.response)["preferred_results"]
         self.assertCountEqual([(row["section_id"], row["professor_id"]) for row in preferred],
-                              [(3, 15), (None, 15)])
+                              [(2, 15), (3, 15)])
 
     def test_insufficient_or_unscorable_course_cannot_be_a_fallback(self):
         course, section = self.response["aggregated_results"]

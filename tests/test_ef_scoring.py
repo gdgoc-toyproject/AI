@@ -104,7 +104,15 @@ class GeminiReplayTests(unittest.TestCase):
         self.assertEqual([(r["professor_id"], r["section_id"], r["match_score"])
                           for r in rows if r["course_id"] == 104], [(18, 1, 75), (19, 2, 25)])
         self.assertCountEqual([(r["professor_id"], r["section_id"])
-                               for r in rows if r["course_id"] == 105], [(20, None), (20, 1)])
+                               for r in rows if r["course_id"] == 105], [(20, 1)])
+
+    def test_gemini_reasons_are_nonempty_and_repeatable(self):
+        rows = self.ranked([])
+        self.assertEqual(rows, self.ranked([]))
+        self.assertEqual(len(rows), 7)
+        for row in rows:
+            self.assertTrue(row["reason"].strip())
+            self.assertNotRegex(row["reason"], r"[0-9]")
 
     def test_top_five_and_cautions(self):
         rows = self.ranked(["PRESENTATION", "TEAM_PROJECT"], 5)
@@ -112,9 +120,9 @@ class GeminiReplayTests(unittest.TestCase):
                          [(1, 103, 17, 2), (2, 104, 18, 1), (3, 101, 15, 1), (4, 103, 17, 1), (5, 102, 16, 1)])
         for row, score in zip(rows, (79, 60, 50, 47.5, 125 / 3)):
             self.assertAlmostEqual(row["match_score"], score)
-        self.assertIn("- 학습 부담 성향 ", rows[0]["reason"])
+        self.assertIn("학습 부담", rows[0]["reason"])
         self.assertEqual(rows[0]["cautions"], [])
-        self.assertEqual(sum("7.5" in warning for warning in rows[2]["cautions"]), 2)
+        self.assertEqual(sum("후기" in warning for warning in rows[2]["cautions"]), 2)
 
     def test_penalty_cap(self):
         codes = ["PRESENTATION", "TEAM_PROJECT", "WEEKLY_ASSIGNMENT", "EXAM_HEAVY", "STRICT_ATTENDANCE"]
@@ -124,4 +132,4 @@ class GeminiReplayTests(unittest.TestCase):
 
         penalized = section_one(codes)
         self.assertEqual(section_one([])["match_score"] - penalized["match_score"], 30)
-        self.assertEqual(sum("7.5" in warning for warning in penalized["cautions"]), 5)
+        self.assertEqual(sum("후기" in warning for warning in penalized["cautions"]), 5)

@@ -168,18 +168,48 @@ def _avoid_effects(scores, selected_items, rules):
     return matches, penalty
 
 
-def _explanations(fits, importance):
+# Name a specific direction only for unambiguous course endpoints.
+# A, B, E and F combine multiple sources, so avoid assuming a specific activity.
+COURSE_ENDPOINTS = {
+    "A": ("발표·토론이 없는 수업", "발표나 토론이 잦은 수업"),
+    "B": ("협업 활동이 없는 수업", "협업 활동이 잦은 수업"),
+    "C": ("시험 중심의 평가 방식", "과제 중심의 평가 방식"),
+    "D": ("이론 중심의 수업", "실습 중심의 수업"),
+    "F": ("학습 부담이 적은 수업", "학습 부담이 큰 수업"),
+    "G": ("자유로운 수업 운영 방식", "체계적인 수업 운영 방식"),
+}
+
+REVIEW_CAUTIONS = {
+    "PRESENTATION": "발표 활동이 있다는 후기가 있어요.",
+    "TEAM_PROJECT": "팀 프로젝트나 조별 과제가 있다는 후기가 있어요.",
+    "WEEKLY_ASSIGNMENT": "과제가 정기적으로 나온다는 후기가 있어요.",
+    "EXAM_HEAVY": "시험이 잦거나 비중이 높거나 부담이 크다는 후기가 있어요.",
+    "STRICT_ATTENDANCE": "출석을 엄격하게 확인한다는 후기가 있어요.",
+}
+
+
+def _explanations(fits, importance, scores):
     # Fits are inserted in A–G order, so stable sorting resolves equal weights.
     ordered = sorted(fits, key=importance.__getitem__, reverse=True)
-    reasons = [
-        f"- {DIMENSION_LABELS[dimension]} 성향 {float(fits[dimension]):.2f}점"
-        for dimension in ordered if fits[dimension] >= REASON_THRESHOLD
-    ]
+    matches = [d for d in ordered if fits[d] >= REASON_THRESHOLD][:MAX_EXPLANATIONS]
+    if matches:
+        subjects = []
+        for d in matches:
+            if d in COURSE_ENDPOINTS and scores[d] in (1, 5):
+                subjects.append(COURSE_ENDPOINTS[d][0 if scores[d] == 1 else 1])
+            else:
+                subjects.append(DIMENSION_LABELS[d])
+        # All subject templates end with a final consonant.
+        subject = "과 ".join(subjects) if len(subjects) < 3 else f"{subjects[0]}, {subjects[1]}과 {subjects[2]}"
+        reason = f"{subject}이 나의 학습 성향과 잘 맞아요."
+    else:
+        labels = ", ".join(DIMENSION_LABELS[d] for d in ordered[:MAX_EXPLANATIONS])
+        reason = f"강의 후기에서 확인된 {labels} 항목을 내 설문 응답과 비교했어요."
     cautions = [
-        f"{DIMENSION_LABELS[dimension]} 성향은 학생 성향과 차이가 큽니다 (적합도 {float(fits[dimension]):.2f}점)."
+        f"{DIMENSION_LABELS[dimension]} 면에서 내 학습 성향과 차이가 커요."
         for dimension in ordered if fits[dimension] < CAUTION_THRESHOLD
     ]
-    return reasons[:MAX_EXPLANATIONS], cautions[:MAX_EXPLANATIONS]
+    return [reason], cautions[:MAX_EXPLANATIONS]
 
 
 def _review_penalty(counts, selected_items, cautions):
@@ -190,11 +220,7 @@ def _review_penalty(counts, selected_items, cautions):
             continue
         points = Fraction(15) if count >= 5 else Fraction(15, 2)
         total += points
-        cautions.append(
-            f"{AVOIDANCE_LABELS[item]} 회피 항목: 관련 후기 {count}건 (항목별 감점 {float(points):g}점)."
-        )
-    if total > MAX_AVOIDANCE_PENALTY:
-        cautions.append(f"회피 항목 합산 감점은 최대 {MAX_AVOIDANCE_PENALTY}점까지 적용됩니다.")
+        cautions.append(REVIEW_CAUTIONS[item])
     return min(total, MAX_AVOIDANCE_PENALTY)
 
 
@@ -256,7 +282,7 @@ def recommend_ag(
         weighted_fit = sum(fit * importance[dimension] for dimension, fit in fits.items())
         result["data_coverage"] = compared_weight / total_weight
         result["dimension_scores"] = {dimension: float(fit) for dimension, fit in fits.items()}
-        result["recommendation_reason"], result["cautions"] = _explanations(fits, importance)
+        result["recommendation_reason"], result["cautions"] = _explanations(fits, importance, scores)
         matches, penalty = _avoid_effects(scores, selected_items, rules)
         result["avoid_matches"] = matches
         if any(match["action"] == "exclude" for match in matches):

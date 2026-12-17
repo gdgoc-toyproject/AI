@@ -123,9 +123,10 @@ class RecommendationApiTests(unittest.TestCase):
                 row, = response.json()["recommendations"]
                 self.assertEqual((row["course_id"], row["section_id"], row["rank"]), (101, 1, 1))
                 self.assertAlmostEqual(row["match_score"], score)
-                self.assertEqual(row["cautions"], [
-                    f"{label} 회피 항목: 관련 후기 1건 (항목별 감점 7.5점)." for label in labels
-                ])
+                self.assertEqual(len(row["cautions"]), len(labels))
+                for label, warning in zip(labels, row["cautions"]):
+                    self.assertIn("팀 프로젝트" if label == "팀 프로젝트" else "정기적으로", warning)
+                    self.assertIn("후기", warning)
 
     def test_avoidances_preserve_existing_recommendations(self):
         self.payload["nlp_response"] = json.loads(RECOMMENDABLE_FIXTURE.read_text(encoding="utf-8"))
@@ -166,7 +167,7 @@ class RecommendationApiTests(unittest.TestCase):
                 rows = {row["section_id"]: row for row in response.json()["recommendations"]}
                 self.assertEqual(rows[1]["match_score"], 75 - points)
                 self.assertEqual(len(rows[1]["cautions"]), 1)
-                self.assertIn(f"감점 {points:g}점", rows[1]["cautions"][0])
+                self.assertNotRegex(rows[1]["cautions"][0], r"감점|[0-9]")
                 self.assertEqual(rows[2]["match_score"], 62.5)
                 self.assertEqual(rows[2]["cautions"], [])
 
@@ -175,16 +176,18 @@ class RecommendationApiTests(unittest.TestCase):
         self.payload["avoidances"] = ["PRESENTATION", "TEAM_PROJECT"]
         rows = self.post().json()["recommendations"]
         self.assertEqual([(row["section_id"], row["match_score"]) for row in rows], [(2, 62.5), (1, 60)])
-        self.assertIn("발표 회피 항목: 관련 후기 1건 (항목별 감점 7.5점).", rows[1]["cautions"])
+        self.assertIn("발표 활동이 있다는 후기가 있어요.", rows[1]["cautions"])
 
         self.payload["avoidances"] = list(AVOIDANCE_KEYS)
         rows = self.post().json()["recommendations"]
         self.assertEqual([(row["section_id"], row["match_score"]) for row in rows], [(2, 62.5), (1, 45)])
-        for caution, label in zip(rows[1]["cautions"], (
-            "발표", "팀 프로젝트", "주기적 과제", "시험 부담", "엄격한 출석 관리", "회피 항목 합산",
-        ), strict=True):
-            self.assertTrue(caution.startswith(label), caution)
-        self.assertIn("최대 30점", rows[1]["cautions"][-1])
+        self.assertEqual(rows[1]["cautions"], [
+            "발표 활동이 있다는 후기가 있어요.",
+            "팀 프로젝트나 조별 과제가 있다는 후기가 있어요.",
+            "과제가 정기적으로 나온다는 후기가 있어요.",
+            "시험이 잦거나 비중이 높거나 부담이 크다는 후기가 있어요.",
+            "출석을 엄격하게 확인한다는 후기가 있어요.",
+        ])
 
         for answer in self.payload["answers"]:
             answer["answer"] = 6 - answer["answer"]
@@ -200,9 +203,12 @@ class RecommendationApiTests(unittest.TestCase):
         self.payload.update(nlp_response=nlp, avoidances=list(AVOIDANCE_KEYS))
         rows = self.post().json()["recommendations"]
         self.assertEqual([(row["section_id"], row["professor_id"], row["match_score"]) for row in rows],
-                         [(2, 15, 62.5), (None, 15, 45)])
+                         [(2, 15, 62.5)])
         self.assertEqual(rows[0]["cautions"], [])
-        self.assertTrue(rows[1]["cautions"])
+        second["insufficient_data"] = True
+        row, = self.post().json()["recommendations"]
+        self.assertEqual((row["section_id"], row["professor_id"], row["match_score"]), (None, 15, 45))
+        self.assertEqual(len(row["cautions"]), 5)
 
     def test_optional_professor_id_and_invalid_aggregate_fields(self):
         self.payload["nlp_response"] = json.loads(AVOIDANCE_FIXTURE.read_text(encoding="utf-8"))

@@ -255,10 +255,13 @@ def convert_nlp_response(response):
     courses = [result for result in converted if result["analysis_scope"] == "course"]
     sections = [result for result in converted if result["analysis_scope"] == "section"]
     section_groups = {(row["course_id"], row["professor_id"]) for row in sections}
-    fallback_groups = {
-        (row["course_id"], row["professor_id"]) for row in sections if row["insufficient_data"]
-    }
     preferred = [row for row in sections if not row["insufficient_data"]]
+    # Keep unscorable sections for diagnostics, but they cannot replace a course.
+    ranked_groups = {
+        (row["course_id"], row["professor_id"]) for row in preferred
+        if any(score is not None for score in row["scores"].values())
+    }
+    fallback_groups = section_groups - ranked_groups
     for course in courses:
         group = (course["course_id"], course["professor_id"])
         if group not in section_groups:
