@@ -1,0 +1,208 @@
+{
+  "analysis_results": [
+    {
+      "review_id": "synthetic-fallback-p22-s1-01",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-fallback-p22-s1-02",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-fallback-p22-sunknown-01",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-fallback-p22-sunknown-02",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    }
+  ],
+  "aggregated_results": [
+    {
+      "analysis_scope": "course",
+      "course_id": 101,
+      "section_id": null,
+      "professor_id": 22,
+      "review_count": 4,
+      "analyzed_review_count": 4,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "avoidance_counts": {
+        "PRESENTATION": null,
+        "TEAM_PROJECT": null,
+        "WEEKLY_ASSIGNMENT": 4,
+        "EXAM_HEAVY": null,
+        "STRICT_ATTENDANCE": null
+      },
+      "features": {
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 4,
+            "unknown": 0
+          },
+          "value_distribution": {
+            "activity": 4
+          }
+        },
+        "assignment_regular": {
+          "category": "difficulty",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 4
+          },
+          "value_distribution": {}
+        }
+      }
+    },
+    {
+      "analysis_scope": "section",
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 22,
+      "review_count": 2,
+      "analyzed_review_count": 2,
+      "insufficient_data": true,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "avoidance_counts": {
+        "PRESENTATION": null,
+        "TEAM_PROJECT": null,
+        "WEEKLY_ASSIGNMENT": 2,
+        "EXAM_HEAVY": null,
+        "STRICT_ATTENDANCE": null
+      },
+      "features": {
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 2,
+          "present_count": 2,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 2,
+            "unknown": 0
+          },
+          "value_distribution": {
+            "activity": 2
+          }
+        },
+        "assignment_regular": {
+          "category": "difficulty",
+          "mention_count": 2,
+          "present_count": 2,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 2
+          },
+          "value_distribution": {}
+        }
+      }
+    }
+  ]
+}
