@@ -1,0 +1,414 @@
+{
+  "analysis_results": [
+    {
+      "review_id": "synthetic-separation-p11-s1-01",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "high",
+          "value": "activity",
+          "count": null,
+          "evidence": "We did group activities every week."
+        },
+        {
+          "category": "collaboration",
+          "feature": "team_project",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "project",
+          "count": null,
+          "evidence": "The course had a team project."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p11-s1-02",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "high",
+          "value": "activity",
+          "count": null,
+          "evidence": "We did group activities every week."
+        },
+        {
+          "category": "collaboration",
+          "feature": "team_project",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "project",
+          "count": null,
+          "evidence": "The course had a team project."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p11-s1-03",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "high",
+          "value": "activity",
+          "count": null,
+          "evidence": "We did group activities every week."
+        },
+        {
+          "category": "collaboration",
+          "feature": "team_project",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "project",
+          "count": null,
+          "evidence": "The course had a team project."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p11-s1-04",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "high",
+          "value": "activity",
+          "count": null,
+          "evidence": "We did group activities every week."
+        },
+        {
+          "category": "collaboration",
+          "feature": "team_project",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "project",
+          "count": null,
+          "evidence": "The course had a team project."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p22-s1-01",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p22-s1-02",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p22-s1-03",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    },
+    {
+      "review_id": "synthetic-separation-p22-s1-04",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "low",
+          "value": "activity",
+          "count": 2,
+          "evidence": "We did two group activities this semester."
+        },
+        {
+          "category": "difficulty",
+          "feature": "assignment_regular",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "Assignments were due every week."
+        }
+      ]
+    }
+  ],
+  "aggregated_results": [
+    {
+      "analysis_scope": "course",
+      "course_id": 101,
+      "section_id": null,
+      "professor_id": 11,
+      "review_count": 4,
+      "analyzed_review_count": 4,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "avoidance_counts": {
+        "PRESENTATION": null,
+        "TEAM_PROJECT": 4,
+        "WEEKLY_ASSIGNMENT": null,
+        "EXAM_HEAVY": null,
+        "STRICT_ATTENDANCE": null
+      },
+      "features": {
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 4,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "value_distribution": {
+            "activity": 4
+          }
+        },
+        "team_project": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 4
+          },
+          "value_distribution": {
+            "project": 4
+          }
+        }
+      }
+    },
+    {
+      "analysis_scope": "course",
+      "course_id": 101,
+      "section_id": null,
+      "professor_id": 22,
+      "review_count": 4,
+      "analyzed_review_count": 4,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "avoidance_counts": {
+        "PRESENTATION": null,
+        "TEAM_PROJECT": null,
+        "WEEKLY_ASSIGNMENT": 4,
+        "EXAM_HEAVY": null,
+        "STRICT_ATTENDANCE": null
+      },
+      "features": {
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 4,
+            "unknown": 0
+          },
+          "value_distribution": {
+            "activity": 4
+          }
+        },
+        "assignment_regular": {
+          "category": "difficulty",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 4
+          },
+          "value_distribution": {}
+        }
+      }
+    },
+    {
+      "analysis_scope": "section",
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 11,
+      "review_count": 4,
+      "analyzed_review_count": 4,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "avoidance_counts": {
+        "PRESENTATION": null,
+        "TEAM_PROJECT": 4,
+        "WEEKLY_ASSIGNMENT": null,
+        "EXAM_HEAVY": null,
+        "STRICT_ATTENDANCE": null
+      },
+      "features": {
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 4,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "value_distribution": {
+            "activity": 4
+          }
+        },
+        "team_project": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 4
+          },
+          "value_distribution": {
+            "project": 4
+          }
+        }
+      }
+    },
+    {
+      "analysis_scope": "section",
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 22,
+      "review_count": 4,
+      "analyzed_review_count": 4,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "avoidance_counts": {
+        "PRESENTATION": null,
+        "TEAM_PROJECT": null,
+        "WEEKLY_ASSIGNMENT": 4,
+        "EXAM_HEAVY": null,
+        "STRICT_ATTENDANCE": null
+      },
+      "features": {
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 4,
+            "unknown": 0
+          },
+          "value_distribution": {
+            "activity": 4
+          }
+        },
+        "assignment_regular": {
+          "category": "difficulty",
+          "mention_count": 4,
+          "present_count": 4,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 4
+          },
+          "value_distribution": {}
+        }
+      }
+    }
+  ]
+}

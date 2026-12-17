@@ -1,0 +1,4369 @@
+{
+  "user_id": 1,
+  "answers": [
+    {
+      "question_id": 1,
+      "answer": 4
+    },
+    {
+      "question_id": 2,
+      "answer": 4
+    },
+    {
+      "question_id": 3,
+      "answer": 4
+    },
+    {
+      "question_id": 4,
+      "answer": 2
+    },
+    {
+      "question_id": 5,
+      "answer": 4
+    },
+    {
+      "question_id": 6,
+      "answer": 4
+    },
+    {
+      "question_id": 7,
+      "answer": 4
+    },
+    {
+      "question_id": 8,
+      "answer": 2
+    },
+    {
+      "question_id": 9,
+      "answer": 4
+    },
+    {
+      "question_id": 10,
+      "answer": 4
+    },
+    {
+      "question_id": 11,
+      "answer": 4
+    },
+    {
+      "question_id": 12,
+      "answer": 2
+    },
+    {
+      "question_id": 13,
+      "answer": 4
+    },
+    {
+      "question_id": 14,
+      "answer": 4
+    },
+    {
+      "question_id": 15,
+      "answer": 4
+    },
+    {
+      "question_id": 16,
+      "answer": 2
+    },
+    {
+      "question_id": 17,
+      "answer": 4
+    },
+    {
+      "question_id": 18,
+      "answer": 4
+    },
+    {
+      "question_id": 19,
+      "answer": 4
+    },
+    {
+      "question_id": 20,
+      "answer": 2
+    },
+    {
+      "question_id": 21,
+      "answer": 4
+    },
+    {
+      "question_id": 22,
+      "answer": 4
+    },
+    {
+      "question_id": 23,
+      "answer": 4
+    },
+    {
+      "question_id": 24,
+      "answer": 2
+    },
+    {
+      "question_id": 25,
+      "answer": 4
+    },
+    {
+      "question_id": 26,
+      "answer": 4
+    },
+    {
+      "question_id": 27,
+      "answer": 4
+    },
+    {
+      "question_id": 28,
+      "answer": 2
+    }
+  ],
+  "importance_weights": [
+    {
+      "question_id": 1,
+      "weight": 1
+    },
+    {
+      "question_id": 2,
+      "weight": 1
+    },
+    {
+      "question_id": 3,
+      "weight": 1
+    },
+    {
+      "question_id": 4,
+      "weight": 1
+    },
+    {
+      "question_id": 5,
+      "weight": 1
+    },
+    {
+      "question_id": 6,
+      "weight": 1
+    },
+    {
+      "question_id": 7,
+      "weight": 1
+    }
+  ],
+  "avoidances": [
+    "PRESENTATION",
+    "TEAM_PROJECT"
+  ],
+  "nlp_response": {
+    "message": "Analysis completed",
+    "analysis_results": [
+      {
+        "review_id": "review_010",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "중간고사와 기말고사는 없고"
+          },
+          {
+            "category": "assessment",
+            "feature": "quiz",
+            "status": "present",
+            "frequency": "high",
+            "value": "online",
+            "count": null,
+            "evidence": "매주 온라인 퀴즈를 봅니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_017",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": 4,
+            "evidence": "시험을 네 번 치르며"
+          },
+          {
+            "category": "assessment",
+            "feature": "assessment_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "exam",
+            "count": null,
+            "evidence": "성적에서 시험 비중이 매우 높습니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam_heavy",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "성적에서 시험 비중이 매우 높습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_019",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 팀 프로젝트, 조별 과제가 없고"
+          },
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 팀 프로젝트, 조별 과제가 없고"
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_assignment",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 팀 프로젝트, 조별 과제가 없고"
+          },
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "정기 과제도 없습니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험이 없으며"
+          },
+          {
+            "category": "class_method",
+            "feature": "attendance_strict",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "출석 관리도 자유롭습니다."
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 팀 프로젝트, 조별 과제가 없고"
+          }
+        ]
+      },
+      {
+        "review_id": "review_020",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "low",
+            "value": "individual",
+            "count": 1,
+            "evidence": "개인 발표는 한 번만 진행하며"
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "개인 발표는 한 번만 진행하며"
+          },
+          {
+            "category": "assessment",
+            "feature": "exam_difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "hard",
+            "count": null,
+            "evidence": "시험 난이도는 높습니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 난이도는 높습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_026",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "assessment_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "exam",
+            "count": null,
+            "evidence": "시험 비중이 높아"
+          },
+          {
+            "category": "assessment",
+            "feature": "exam_heavy",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 비중이 높아 시험 준비에 많은 시간을 투자해야 합니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 비중이 높아 시험 준비에 많은 시간을 투자해야 합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_028",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험은 없으며"
+          },
+          {
+            "category": "individual_learning",
+            "feature": "individual_assignment",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "report",
+            "count": null,
+            "evidence": "개인 보고서"
+          },
+          {
+            "category": "assessment",
+            "feature": "quiz",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "online",
+            "count": null,
+            "evidence": "온라인 퀴즈"
+          }
+        ]
+      },
+      {
+        "review_id": "review_030",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론이 없고"
+          },
+          {
+            "category": "participation",
+            "feature": "discussion",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론이 없고"
+          },
+          {
+            "category": "class_method",
+            "feature": "class_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "theory",
+            "count": null,
+            "evidence": "교수님의 이론 설명 위주로 진행됩니다."
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론이 없고"
+          }
+        ]
+      },
+      {
+        "review_id": "review_032",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "high",
+            "value": "group",
+            "count": null,
+            "evidence": "매주 팀별 발표"
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 팀별 발표"
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_assignment",
+            "status": "present",
+            "frequency": "high",
+            "value": "assignment",
+            "count": null,
+            "evidence": "매주 팀별 발표와 조별 과제를 진행하며"
+          },
+          {
+            "category": "class_method",
+            "feature": "attendance_strict",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "지각하면 바로 감점됩니다."
+          },
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 팀별 발표와 조별 과제를 진행하며"
+          }
+        ]
+      },
+      {
+        "review_id": "review_033",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "workload",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "high",
+            "count": null,
+            "evidence": "과제량이 많고"
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 준비까지 해야 해서"
+          }
+        ]
+      },
+      {
+        "review_id": "review_037",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "high",
+            "value": "group",
+            "count": null,
+            "evidence": "매주 팀별 발표"
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 팀별 발표를 준비해야 해서"
+          }
+        ]
+      },
+      {
+        "review_id": "review_038",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "assessment_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "assignment",
+            "count": null,
+            "evidence": "시험 대신 팀 프로젝트 결과물과 발표로 평가합니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 대신 팀 프로젝트 결과물과 발표로 평가합니다."
+          },
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "project",
+            "count": null,
+            "evidence": "팀 프로젝트 결과물과 발표로 평가합니다."
+          },
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "팀 프로젝트 결과물과 발표로 평가합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_039",
+        "features": [
+          {
+            "category": "class_method",
+            "feature": "class_structure",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "structured",
+            "count": null,
+            "evidence": "수업 계획과 평가 기준이 명확하고"
+          },
+          {
+            "category": "instructor",
+            "feature": "professor_kindness",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "kind",
+            "count": null,
+            "evidence": "교수님이 질문에 친절하게 답변해 주십니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_040",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론은 전혀 없으며"
+          },
+          {
+            "category": "participation",
+            "feature": "discussion",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론은 전혀 없으며"
+          },
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "팀 프로젝트, 조별 과제, 조별 활동도 없습니다."
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_assignment",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "조별 과제, 조별 활동도 없습니다."
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_activity",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "조별 활동도 없습니다."
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론은 전혀 없으며"
+          }
+        ]
+      },
+      {
+        "review_id": "review_044",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론 없이"
+          },
+          {
+            "category": "participation",
+            "feature": "discussion",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론 없이"
+          },
+          {
+            "category": "class_method",
+            "feature": "class_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "practice",
+            "count": null,
+            "evidence": "개인 실습 위주로 수업을 진행합니다."
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "발표와 토론 없이"
+          }
+        ]
+      },
+      {
+        "review_id": "review_048",
+        "features": []
+      },
+      {
+        "review_id": "review_001",
+        "features": [
+          {
+            "category": "instructor",
+            "feature": "question_response",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "active",
+            "count": null,
+            "evidence": "교수님이 질문에 적극적으로 답변해 주시고"
+          },
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "individual",
+            "count": null,
+            "evidence": "개인 발표가 있어요."
+          }
+        ]
+      },
+      {
+        "review_id": "review_002",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "exam_difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "hard",
+            "count": null,
+            "evidence": "시험 난이도가 높고"
+          },
+          {
+            "category": "difficulty",
+            "feature": "workload",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "high",
+            "count": null,
+            "evidence": "과제량도 많은 편입니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 난이도가 높고"
+          }
+        ]
+      },
+      {
+        "review_id": "review_003",
+        "features": [
+          {
+            "category": "instructor",
+            "feature": "student_care",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "considerate",
+            "count": null,
+            "evidence": "교수님이 학생들의 개인 사정을 잘 배려해 주시고"
+          },
+          {
+            "category": "instructor",
+            "feature": "feedback",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "provided",
+            "count": null,
+            "evidence": "과제에 대한 피드백도 자세하게 해 주십니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_004",
+        "features": [
+          {
+            "category": "collaboration",
+            "feature": "group_activity",
+            "status": "present",
+            "frequency": "high",
+            "value": "activity",
+            "count": null,
+            "evidence": "수업 중 조별 실습 활동을 자주 진행합니다."
+          },
+          {
+            "category": "instructor",
+            "feature": "question_response",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "insufficient",
+            "count": null,
+            "evidence": "교수님은 학생들의 질문에 충분히 답변해 주시지 않는 편입니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_005",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "easy",
+            "count": null,
+            "evidence": "강의 내용 자체는 어렵지 않지만"
+          }
+        ]
+      },
+      {
+        "review_id": "review_006",
+        "features": [
+          {
+            "category": "instructor",
+            "feature": "feedback",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "provided",
+            "count": null,
+            "evidence": "교수님이 과제 피드백을 제공하기는 하지만 구체적인 설명은 부족합니다."
+          },
+          {
+            "category": "instructor",
+            "feature": "student_care",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "insufficient",
+            "count": null,
+            "evidence": "학생들의 의견도 잘 반영하지 않으십니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_007",
+        "features": [
+          {
+            "category": "collaboration",
+            "feature": "group_activity",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "activity",
+            "count": null,
+            "evidence": "조별 활동"
+          },
+          {
+            "category": "individual_learning",
+            "feature": "individual_assignment",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "other",
+            "count": null,
+            "evidence": "개인 과제"
+          },
+          {
+            "category": "difficulty",
+            "feature": "difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "easy",
+            "count": null,
+            "evidence": "수업 내용은 전반적으로 쉬운 편이지만"
+          },
+          {
+            "category": "assessment",
+            "feature": "exam_difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "hard",
+            "count": null,
+            "evidence": "시험은 어렵습니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험은 어렵습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_008",
+        "features": [
+          {
+            "category": "instructor",
+            "feature": "professor_kindness",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "mixed",
+            "count": null,
+            "evidence": "교수님은 친절하실 때도 있지만 가끔 불친절하게 대하십니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_009",
+        "features": [
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "present",
+            "frequency": "low",
+            "value": "project",
+            "count": 1,
+            "evidence": "학기 말 팀 프로젝트를 진행하고"
+          },
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 조별 과제를 제출합니다."
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_assignment",
+            "status": "present",
+            "frequency": "high",
+            "value": "assignment",
+            "count": null,
+            "evidence": "매주 조별 과제를 제출합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_011",
+        "features": [
+          {
+            "category": "class_method",
+            "feature": "class_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "theory",
+            "count": null,
+            "evidence": "이론 설명 위주로 수업하며"
+          },
+          {
+            "category": "difficulty",
+            "feature": "pace",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "fast",
+            "count": null,
+            "evidence": "진도는 빠른 편입니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_012",
+        "features": [
+          {
+            "category": "class_method",
+            "feature": "class_structure",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "free",
+            "count": null,
+            "evidence": "정해진 교재나 순서 없이 학생들이 원하는 주제로 자유롭게 수업을 진행합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_013",
+        "features": []
+      },
+      {
+        "review_id": "review_014",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "high",
+            "value": "individual",
+            "count": null,
+            "evidence": "매주 개인 발표를 하고"
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 개인 발표를 하고"
+          },
+          {
+            "category": "participation",
+            "feature": "discussion",
+            "status": "present",
+            "frequency": "high",
+            "value": null,
+            "count": null,
+            "evidence": "토론도 자주 진행합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_015",
+        "features": [
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "project",
+            "count": null,
+            "evidence": "팀 프로젝트와 조별 과제가 모두 있습니다."
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_assignment",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "assignment",
+            "count": null,
+            "evidence": "팀 프로젝트와 조별 과제가 모두 있습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_016",
+        "features": [
+          {
+            "category": "individual_learning",
+            "feature": "individual_assignment",
+            "status": "present",
+            "frequency": "high",
+            "value": "report",
+            "count": null,
+            "evidence": "매주 개인 보고서를 제출해야 합니다."
+          },
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 개인 보고서를 제출해야 합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_018",
+        "features": [
+          {
+            "category": "class_method",
+            "feature": "attendance_strict",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "지각과 결석에 대한 감점 기준이 엄격합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_021",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 대신 개인 보고서로 평가하고"
+          },
+          {
+            "category": "assessment",
+            "feature": "assessment_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "assignment",
+            "count": null,
+            "evidence": "시험 대신 개인 보고서로 평가하고"
+          },
+          {
+            "category": "individual_learning",
+            "feature": "individual_assignment",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "report",
+            "count": null,
+            "evidence": "개인 보고서로 평가하고"
+          },
+          {
+            "category": "difficulty",
+            "feature": "workload",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "low",
+            "count": null,
+            "evidence": "과제량은 적습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_022",
+        "features": [
+          {
+            "category": "class_method",
+            "feature": "class_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "practice",
+            "count": null,
+            "evidence": "실습 중심 수업이며"
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_activity",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "activity",
+            "count": null,
+            "evidence": "개인 실습과 조별 실습을 병행합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_023",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "workload",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "high",
+            "count": null,
+            "evidence": "과제량이 많고"
+          },
+          {
+            "category": "difficulty",
+            "feature": "pace",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "fast",
+            "count": null,
+            "evidence": "진도가 빠르며"
+          },
+          {
+            "category": "difficulty",
+            "feature": "difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "hard",
+            "count": null,
+            "evidence": "강의 내용도 어렵습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_024",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "presentation",
+            "status": "present",
+            "frequency": "high",
+            "value": null,
+            "count": null,
+            "evidence": "수업 중 발표와 토론을 거의 매시간 진행합니다."
+          },
+          {
+            "category": "participation",
+            "feature": "presentation_repeated",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "수업 중 발표와 토론을 거의 매시간 진행합니다."
+          },
+          {
+            "category": "participation",
+            "feature": "discussion",
+            "status": "present",
+            "frequency": "high",
+            "value": null,
+            "count": null,
+            "evidence": "수업 중 발표와 토론을 거의 매시간 진행합니다."
+          },
+          {
+            "category": "instructor",
+            "feature": "student_care",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "considerate",
+            "count": null,
+            "evidence": "교수님이 학생들의 의견을 적극적으로 반영해 주셔서"
+          }
+        ]
+      },
+      {
+        "review_id": "review_025",
+        "features": [
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "present",
+            "frequency": "low",
+            "value": "project",
+            "count": 1,
+            "evidence": "팀 프로젝트는 학기 중 한 번 진행하고"
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_activity",
+            "status": "present",
+            "frequency": "high",
+            "value": "activity",
+            "count": null,
+            "evidence": "조별 활동은 매주 합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_027",
+        "features": [
+          {
+            "category": "instructor",
+            "feature": "question_response",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "insufficient",
+            "count": null,
+            "evidence": "교수님이 질문을 받아주시지만 답변이 충분하지 않아 아쉬웠습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_029",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "매주 과제가 나오지만"
+          },
+          {
+            "category": "difficulty",
+            "feature": "workload",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "low",
+            "count": null,
+            "evidence": "분량이 적고"
+          }
+        ]
+      },
+      {
+        "review_id": "review_031",
+        "features": []
+      },
+      {
+        "review_id": "review_034",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "정기 과제는 없고"
+          },
+          {
+            "category": "class_method",
+            "feature": "attendance_strict",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "출석 관리도 엄격하지 않습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_035",
+        "features": [
+          {
+            "category": "class_method",
+            "feature": "class_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "mixed",
+            "count": null,
+            "evidence": "이론과 실습을 비슷한 비중으로 진행하고"
+          },
+          {
+            "category": "instructor",
+            "feature": "feedback",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "provided",
+            "count": null,
+            "evidence": "교수님이 실습 결과에 구체적인 피드백을 해주십니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_036",
+        "features": [
+          {
+            "category": "participation",
+            "feature": "discussion",
+            "status": "present",
+            "frequency": "high",
+            "value": null,
+            "count": null,
+            "evidence": "매시간 조별 토론을 하고"
+          },
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "project",
+            "count": null,
+            "evidence": "팀 프로젝트도 여러 차례 진행합니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_041",
+        "features": [
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "중간고사와 기말고사로 평가하며"
+          },
+          {
+            "category": "assessment",
+            "feature": "assessment_style",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "exam",
+            "count": null,
+            "evidence": "중간고사와 기말고사로 평가하며 시험 비중이 매우 높습니다."
+          },
+          {
+            "category": "assessment",
+            "feature": "exam_heavy",
+            "status": "present",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험 비중이 매우 높습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_042",
+        "features": [
+          {
+            "category": "individual_learning",
+            "feature": "individual_assignment",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "other",
+            "count": null,
+            "evidence": "개인 과제를 가끔 제출하며"
+          },
+          {
+            "category": "difficulty",
+            "feature": "difficulty",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "easy",
+            "count": null,
+            "evidence": "강의 내용은 비교적 쉽습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_043",
+        "features": [
+          {
+            "category": "instructor",
+            "feature": "question_response",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "insufficient",
+            "count": null,
+            "evidence": "교수님이 질문을 받지 않으시고"
+          },
+          {
+            "category": "instructor",
+            "feature": "feedback",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "not_provided",
+            "count": null,
+            "evidence": "과제 피드백도 제공하지 않습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_045",
+        "features": [
+          {
+            "category": "collaboration",
+            "feature": "team_project",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "팀 프로젝트와 조별 과제, 조별 활동이 모두 없어서"
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_assignment",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "팀 프로젝트와 조별 과제, 조별 활동이 모두 없어서"
+          },
+          {
+            "category": "collaboration",
+            "feature": "group_activity",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "팀 프로젝트와 조별 과제, 조별 활동이 모두 없어서"
+          }
+        ]
+      },
+      {
+        "review_id": "review_046",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "assignment_regular",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "정기 과제는 없고"
+          },
+          {
+            "category": "assessment",
+            "feature": "exam",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "시험도 없으며"
+          },
+          {
+            "category": "class_method",
+            "feature": "attendance_strict",
+            "status": "absent",
+            "frequency": "unknown",
+            "value": null,
+            "count": null,
+            "evidence": "출석 확인도 엄격하지 않습니다."
+          }
+        ]
+      },
+      {
+        "review_id": "review_047",
+        "features": [
+          {
+            "category": "difficulty",
+            "feature": "workload",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "low",
+            "count": null,
+            "evidence": "과제량이 적고"
+          },
+          {
+            "category": "difficulty",
+            "feature": "pace",
+            "status": "present",
+            "frequency": "unknown",
+            "value": "slow",
+            "count": null,
+            "evidence": "진도가 느려"
+          }
+        ]
+      },
+      {
+        "review_id": "review_049",
+        "features": []
+      },
+      {
+        "review_id": "review_050",
+        "features": []
+      }
+    ],
+    "aggregated_results": [
+      {
+        "analysis_scope": "course",
+        "course_id": 101,
+        "section_id": null,
+        "professor_id": 15,
+        "review_count": 10,
+        "analyzed_review_count": 10,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 1,
+          "TEAM_PROJECT": 2,
+          "WEEKLY_ASSIGNMENT": 1,
+          "EXAM_HEAVY": 1,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "question_response": {
+            "category": "instructor",
+            "mention_count": 3,
+            "present_count": 3,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 3
+            },
+            "value_distribution": {
+              "active": 1,
+              "insufficient": 2
+            }
+          },
+          "presentation": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "individual": 1
+            }
+          },
+          "exam_difficulty": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "high": 1
+            }
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "student_care": {
+            "category": "instructor",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "considerate": 2
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "provided": 1
+            }
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 2,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "activity": 2
+            }
+          },
+          "professor_kindness": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "mixed": 1
+            }
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 2,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "project": 2
+            }
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "assignment": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "exam": 1
+            }
+          },
+          "exam_heavy": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          }
+        }
+      },
+      {
+        "analysis_scope": "course",
+        "course_id": 102,
+        "section_id": null,
+        "professor_id": 16,
+        "review_count": 11,
+        "analyzed_review_count": 11,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": null,
+          "WEEKLY_ASSIGNMENT": 1,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "difficulty": {
+            "category": "difficulty",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "easy": 2
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "provided": 1
+            }
+          },
+          "student_care": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "insufficient": 1
+            }
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "activity": 1
+            }
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "other": 1,
+              "report": 1
+            }
+          },
+          "exam_difficulty": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 3,
+            "present_count": 1,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 3
+            },
+            "value_distribution": {}
+          },
+          "quiz": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "online": 2
+            }
+          },
+          "class_style": {
+            "category": "class_method",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "theory": 2
+            }
+          },
+          "pace": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "fast": 1
+            }
+          },
+          "class_structure": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "free": 1
+            }
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "low": 1
+            }
+          },
+          "presentation": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          }
+        }
+      },
+      {
+        "analysis_scope": "course",
+        "course_id": 103,
+        "section_id": null,
+        "professor_id": 17,
+        "review_count": 14,
+        "analyzed_review_count": 14,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 2,
+          "TEAM_PROJECT": 2,
+          "WEEKLY_ASSIGNMENT": 2,
+          "EXAM_HEAVY": 1,
+          "STRICT_ATTENDANCE": 2
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 4,
+            "present_count": 3,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 2,
+              "medium": 0,
+              "low": 1,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "individual": 2,
+              "group": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 4,
+            "present_count": 2,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 4
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 1,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "project": 1
+            }
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 3,
+            "present_count": 2,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "assignment": 2
+            }
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "report": 2
+            }
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 4,
+            "present_count": 2,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 4
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 5,
+            "present_count": 3,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 5
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "exam": 1,
+              "assignment": 1
+            }
+          },
+          "exam_heavy": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "attendance_strict": {
+            "category": "class_method",
+            "mention_count": 4,
+            "present_count": 2,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 4
+            },
+            "value_distribution": {}
+          },
+          "exam_difficulty": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 3,
+            "present_count": 3,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 3
+            },
+            "value_distribution": {
+              "low": 1,
+              "high": 2
+            }
+          },
+          "class_style": {
+            "category": "class_method",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "practice": 1,
+              "mixed": 1
+            }
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "activity": 1
+            }
+          },
+          "pace": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "fast": 1
+            }
+          },
+          "difficulty": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "provided": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "course",
+        "course_id": 104,
+        "section_id": null,
+        "professor_id": 18,
+        "review_count": 4,
+        "analyzed_review_count": 4,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 1,
+          "TEAM_PROJECT": 2,
+          "WEEKLY_ASSIGNMENT": null,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "project": 2
+            }
+          },
+          "presentation": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "group": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "assignment": 1
+            }
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "class_structure": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "structured": 1
+            }
+          },
+          "professor_kindness": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "kind": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "course",
+        "course_id": 104,
+        "section_id": null,
+        "professor_id": 19,
+        "review_count": 4,
+        "analyzed_review_count": 4,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": 0,
+          "WEEKLY_ASSIGNMENT": null,
+          "EXAM_HEAVY": 1,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "exam": 1
+            }
+          },
+          "exam_heavy": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "other": 1
+            }
+          },
+          "difficulty": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "easy": 1
+            }
+          },
+          "question_response": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "insufficient": 1
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "not_provided": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "course",
+        "course_id": 105,
+        "section_id": null,
+        "professor_id": 20,
+        "review_count": 7,
+        "analyzed_review_count": 7,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": 0,
+          "WEEKLY_ASSIGNMENT": 0,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": 0
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "class_style": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "practice": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "attendance_strict": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "low": 1
+            }
+          },
+          "pace": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "slow": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 101,
+        "section_id": 1,
+        "professor_id": 15,
+        "review_count": 10,
+        "analyzed_review_count": 10,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 1,
+          "TEAM_PROJECT": 2,
+          "WEEKLY_ASSIGNMENT": 1,
+          "EXAM_HEAVY": 1,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "question_response": {
+            "category": "instructor",
+            "mention_count": 3,
+            "present_count": 3,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 3
+            },
+            "value_distribution": {
+              "active": 1,
+              "insufficient": 2
+            }
+          },
+          "presentation": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "individual": 1
+            }
+          },
+          "exam_difficulty": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "high": 1
+            }
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "student_care": {
+            "category": "instructor",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "considerate": 2
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "provided": 1
+            }
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 2,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "activity": 2
+            }
+          },
+          "professor_kindness": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "mixed": 1
+            }
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 2,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "project": 2
+            }
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "assignment": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "exam": 1
+            }
+          },
+          "exam_heavy": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 102,
+        "section_id": 1,
+        "professor_id": 16,
+        "review_count": 10,
+        "analyzed_review_count": 10,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": null,
+          "WEEKLY_ASSIGNMENT": 1,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "difficulty": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "easy": 1
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "provided": 1
+            }
+          },
+          "student_care": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "insufficient": 1
+            }
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 0,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "quiz": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "online": 2
+            }
+          },
+          "class_style": {
+            "category": "class_method",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "theory": 2
+            }
+          },
+          "pace": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "fast": 1
+            }
+          },
+          "class_structure": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "free": 1
+            }
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "report": 1
+            }
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "low": 1
+            }
+          },
+          "presentation": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 103,
+        "section_id": 1,
+        "professor_id": 17,
+        "review_count": 7,
+        "analyzed_review_count": 7,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 2,
+          "TEAM_PROJECT": 2,
+          "WEEKLY_ASSIGNMENT": 2,
+          "EXAM_HEAVY": 1,
+          "STRICT_ATTENDANCE": 2
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 2,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "individual": 1,
+              "group": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "project": 1
+            }
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "assignment": 2
+            }
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {
+              "report": 1
+            }
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "exam": 1
+            }
+          },
+          "exam_heavy": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "attendance_strict": {
+            "category": "class_method",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "high": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 103,
+        "section_id": 2,
+        "professor_id": 17,
+        "review_count": 7,
+        "analyzed_review_count": 7,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": 0,
+          "WEEKLY_ASSIGNMENT": 0,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": 0
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 1,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 1,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "individual": 1
+            }
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 2,
+            "present_count": 0,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 3,
+            "present_count": 1,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 3
+            },
+            "value_distribution": {}
+          },
+          "attendance_strict": {
+            "category": "class_method",
+            "mention_count": 2,
+            "present_count": 0,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 0,
+            "absent_count": 2,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {}
+          },
+          "exam_difficulty": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "assignment": 1
+            }
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "report": 1
+            }
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "low": 1,
+              "high": 1
+            }
+          },
+          "class_style": {
+            "category": "class_method",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "practice": 1,
+              "mixed": 1
+            }
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "activity": 1
+            }
+          },
+          "pace": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "fast": 1
+            }
+          },
+          "difficulty": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "hard": 1
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "provided": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 104,
+        "section_id": 1,
+        "professor_id": 18,
+        "review_count": 4,
+        "analyzed_review_count": 4,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 1,
+          "TEAM_PROJECT": 2,
+          "WEEKLY_ASSIGNMENT": null,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 0
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 2
+            },
+            "value_distribution": {
+              "project": 2
+            }
+          },
+          "presentation": {
+            "category": "participation",
+            "mention_count": 2,
+            "present_count": 2,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "group": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "assignment": 1
+            }
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "class_structure": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "structured": 1
+            }
+          },
+          "professor_kindness": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "kind": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 104,
+        "section_id": 2,
+        "professor_id": 19,
+        "review_count": 4,
+        "analyzed_review_count": 4,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": 0,
+          "WEEKLY_ASSIGNMENT": null,
+          "EXAM_HEAVY": 1,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assessment_style": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "exam": 1
+            }
+          },
+          "exam_heavy": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "individual_assignment": {
+            "category": "individual_learning",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "other": 1
+            }
+          },
+          "difficulty": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "easy": 1
+            }
+          },
+          "question_response": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "insufficient": 1
+            }
+          },
+          "feedback": {
+            "category": "instructor",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "not_provided": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 105,
+        "section_id": 1,
+        "professor_id": 20,
+        "review_count": 4,
+        "analyzed_review_count": 4,
+        "insufficient_data": false,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": 0,
+          "TEAM_PROJECT": 0,
+          "WEEKLY_ASSIGNMENT": 0,
+          "EXAM_HEAVY": 0,
+          "STRICT_ATTENDANCE": 0
+        },
+        "features": {
+          "presentation": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "discussion": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "class_style": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "practice": 1
+            }
+          },
+          "presentation_repeated": {
+            "category": "participation",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "team_project": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_assignment": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "group_activity": {
+            "category": "collaboration",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "assignment_regular": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "exam": {
+            "category": "assessment",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "attendance_strict": {
+            "category": "class_method",
+            "mention_count": 1,
+            "present_count": 0,
+            "absent_count": 1,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {}
+          },
+          "workload": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "low": 1
+            }
+          },
+          "pace": {
+            "category": "difficulty",
+            "mention_count": 1,
+            "present_count": 1,
+            "absent_count": 0,
+            "frequency_distribution": {
+              "high": 0,
+              "medium": 0,
+              "low": 0,
+              "unknown": 1
+            },
+            "value_distribution": {
+              "slow": 1
+            }
+          }
+        }
+      },
+      {
+        "analysis_scope": "section",
+        "course_id": 105,
+        "section_id": 2,
+        "professor_id": 20,
+        "review_count": 2,
+        "analyzed_review_count": 2,
+        "insufficient_data": true,
+        "scores": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null,
+          "G": null
+        },
+        "avoidance_counts": {
+          "PRESENTATION": null,
+          "TEAM_PROJECT": null,
+          "WEEKLY_ASSIGNMENT": null,
+          "EXAM_HEAVY": null,
+          "STRICT_ATTENDANCE": null
+        },
+        "features": {}
+      }
+    ],
+    "correction_logs": [
+      "review_020 / exam: exam_difficulty가 명시되어 exam present를 보완 추출",
+      "review_019 / presentation_repeated: explicit feature completed",
+      "review_026 / exam: explicit feature completed",
+      "review_030 / feature 2 (discussion): category collaboration -> participation",
+      "review_032 / feature 2 (presentation_repeated): frequency high -> unknown",
+      "review_037 / feature 2 (presentation_repeated): frequency high -> unknown",
+      "review_030 / presentation_repeated: explicit feature completed",
+      "review_032 / assignment_regular: explicit feature completed",
+      "review_040 / presentation_repeated: explicit feature completed",
+      "review_044 / presentation_repeated: explicit feature completed",
+      "review_002 / exam: exam_difficulty가 명시되어 exam present를 보완 추출",
+      "review_009 / feature 2 (assignment_regular): frequency high -> unknown",
+      "review_011 / feature 2 (pace): category class_method -> difficulty",
+      "review_014 / feature 2 (presentation_repeated): frequency high -> unknown",
+      "review_016 / feature 2 (assignment_regular): frequency high -> unknown",
+      "review_023 / feature 2 (pace): category class_method -> difficulty",
+      "review_024 / feature 2 (presentation_repeated): frequency high -> unknown",
+      "review_029 / feature 1 (assignment_regular): frequency high -> unknown",
+      "review_036 / feature 1 (discussion): category collaboration -> participation",
+      "review_047 / feature 2 (pace): category class_method -> difficulty",
+      "review_010 / quiz: explicit online type completed",
+      "review_028 / quiz: explicit online type completed",
+      "review_028 / assessment_style: removed by manual QA",
+      "review_048 / presentation: removed by manual QA",
+      "review_029 / difficulty: removed by manual QA"
+    ]
+  }
+}

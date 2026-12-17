@@ -1,0 +1,375 @@
+{
+  "message": "강의평 분석 및 집계가 완료되었습니다.",
+  "analysis_results": [
+    {
+      "review_id": "demo_001",
+      "features": [
+        {
+          "category": "class_method",
+          "feature": "class_style",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "mixed",
+          "count": null,
+          "evidence": "이론 설명 후 실습을 진행해서"
+        },
+        {
+          "category": "instructor",
+          "feature": "question_response",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "active",
+          "count": null,
+          "evidence": "질문에 친절하게 답변해 주시고"
+        },
+        {
+          "category": "instructor",
+          "feature": "professor_kindness",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "kind",
+          "count": null,
+          "evidence": "교수님이 질문에 친절하게 답변해 주시고"
+        },
+        {
+          "category": "instructor",
+          "feature": "feedback",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "provided",
+          "count": null,
+          "evidence": "피드백도 자세하게 해주신다"
+        },
+        {
+          "category": "class_method",
+          "feature": "class_structure",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "structured",
+          "count": null,
+          "evidence": "매주 수업 순서가 정해져 있어 체계적으로 진행된다"
+        }
+      ]
+    },
+    {
+      "review_id": "demo_002",
+      "features": [
+        {
+          "category": "class_method",
+          "feature": "class_style",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "theory",
+          "count": null,
+          "evidence": "실습보다 이론 설명의 비중이 높은 편이다"
+        },
+        {
+          "category": "class_method",
+          "feature": "class_structure",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "structured",
+          "count": null,
+          "evidence": "수업은 주차별 계획에 따라 진행된다"
+        }
+      ]
+    },
+    {
+      "review_id": "demo_003",
+      "features": [
+        {
+          "category": "collaboration",
+          "feature": "group_activity",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "activity",
+          "count": null,
+          "evidence": "실습 활동이 많아서"
+        },
+        {
+          "category": "instructor",
+          "feature": "question_response",
+          "status": "present",
+          "frequency": "unknown",
+          "value": null,
+          "count": null,
+          "evidence": "질문에 대한 답변도 빠르다"
+        },
+        {
+          "category": "class_method",
+          "feature": "class_structure",
+          "status": "present",
+          "frequency": "unknown",
+          "value": "free",
+          "count": null,
+          "evidence": "수업 방식은 비교적 자유롭고"
+        },
+        {
+          "category": "participation",
+          "feature": "discussion",
+          "status": "present",
+          "frequency": "high",
+          "value": null,
+          "count": null,
+          "evidence": "토론도 자주 진행한다"
+        }
+      ]
+    }
+  ],
+  "aggregated_results": [
+    {
+      "analysis_scope": "course",
+      "course_id": 101,
+      "section_id": null,
+      "professor_id": 15,
+      "review_count": 3,
+      "analyzed_review_count": 3,
+      "insufficient_data": false,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "features": {
+        "class_style": {
+          "category": "class_method",
+          "mention_count": 2,
+          "present_count": 2,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 2
+          },
+          "value_distribution": {
+            "mixed": 1,
+            "theory": 1
+          }
+        },
+        "question_response": {
+          "category": "instructor",
+          "mention_count": 2,
+          "present_count": 2,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 2
+          },
+          "value_distribution": {
+            "active": 1
+          }
+        },
+        "professor_kindness": {
+          "category": "instructor",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "kind": 1
+          }
+        },
+        "feedback": {
+          "category": "instructor",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "provided": 1
+          }
+        },
+        "class_structure": {
+          "category": "class_method",
+          "mention_count": 3,
+          "present_count": 3,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 3
+          },
+          "value_distribution": {
+            "structured": 2,
+            "free": 1
+          }
+        },
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "activity": 1
+          }
+        },
+        "discussion": {
+          "category": "participation",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "value_distribution": {}
+        }
+      }
+    },
+    {
+      "analysis_scope": "section",
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 15,
+      "review_count": 3,
+      "analyzed_review_count": 3,
+      "insufficient_data": true,
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "features": {
+        "class_style": {
+          "category": "class_method",
+          "mention_count": 2,
+          "present_count": 2,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 2
+          },
+          "value_distribution": {
+            "mixed": 1,
+            "theory": 1
+          }
+        },
+        "question_response": {
+          "category": "instructor",
+          "mention_count": 2,
+          "present_count": 2,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 2
+          },
+          "value_distribution": {
+            "active": 1
+          }
+        },
+        "professor_kindness": {
+          "category": "instructor",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "kind": 1
+          }
+        },
+        "feedback": {
+          "category": "instructor",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "provided": 1
+          }
+        },
+        "class_structure": {
+          "category": "class_method",
+          "mention_count": 3,
+          "present_count": 3,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 3
+          },
+          "value_distribution": {
+            "structured": 2,
+            "free": 1
+          }
+        },
+        "group_activity": {
+          "category": "collaboration",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 1
+          },
+          "value_distribution": {
+            "activity": 1
+          }
+        },
+        "discussion": {
+          "category": "participation",
+          "mention_count": 1,
+          "present_count": 1,
+          "absent_count": 0,
+          "frequency_distribution": {
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "value_distribution": {}
+        }
+      }
+    }
+  ],
+  "correction_logs": [
+    "demo_003 / feature 2 (question_response): 허용되지 않은 value fast -> null",
+    "demo_003 / feature 4 (discussion): category class_method -> participation"
+  ]
+}
