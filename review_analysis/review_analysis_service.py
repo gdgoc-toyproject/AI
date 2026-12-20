@@ -571,6 +571,77 @@ def complete_explicit_features(result, input_reviews, correction_logs):
                 f"{rid} / {name}: explicit feature completed"
             )
 
+        # Complete only explicit, missing avoidance features from source sentences.
+        # Existing model labels are not overwritten.
+        uncertain_text = re.compile(
+            r"기억|것\s*같|듯|아마|예정|으면|다면|라면|수도|좋겠|"
+            r"줄\s*알|다고\s*(?:들|하더|했지만|생각)|라고\s*(?:들|하더|생각)|"
+            r"할\s*수\s*있|낼\s*수\s*있"
+        )
+        negative_text = re.compile(r"않|아니|없|못|대신")
+        regular_positive = re.compile(
+            r"(?:감상문|과제|보고서|에세이)(?:은|는|을|를|이|가|도)?\s*"
+            r"(?:격주(?:로)?|매주|정기적으로)\s*"
+            r"(?:냈|냅니다|내야|제출했|제출합|제출해야|나옵|나왔|"
+            r"있습니다|있었|있어요|작성했|작성합|작성해야)"
+        )
+        regular_negative = re.compile(
+            r"과제(?:은|는|을|를|이|가|도)?\s*정기적으로\s*"
+            r"(?:내지\s*않|나오지\s*않|제출하지\s*않)|"
+            r"정기\s*과제(?:는|가|도|은)?\s*없(?:습니다|었|어요|다|고)"
+        )
+        heavy_explicit = re.compile(
+            r"시험\s*비중(?:이|은|도)?\s*(?:매우\s*|상당히\s*|꽤\s*)?높|"
+            r"시험\s*범위(?:가|는)?\s*넓(?:어서|어)\s*"
+            r"(?:시험\s*)?부담(?:은|이)?\s*(?:큰|컸|큽|높)|"
+            r"시험(?:으로|으론)\s*(?:대부분|거의\s*전부)\s*평가"
+        )
+        exam_weights = re.compile(
+            r"중간(?:고사|시험)\s*(\d{1,3})\s*%\s*,\s*"
+            r"기말(?:고사|시험)\s*(\d{1,3})\s*%\s*,\s*"
+            r"출석\s*(\d{1,3})\s*%\s*(?:입니다|예요|이에요)?"
+        )
+        regular_candidates = {}
+        heavy_candidates = []
+        exam_conflict = any(
+            f["feature"] in ("exam", "exam_heavy") and f["status"] == "absent"
+            for f in features
+        )
+        for sentence in re.finditer(r"[^.!?。！？\n]+", source):
+            context = sentence.group().strip()
+            if not context or uncertain_text.search(context):
+                continue
+            if regular_negative.search(context) and not re.search(
+                r"없지\s*않|않지\s*않|않는\s*것은\s*아니|지만", context
+            ):
+                regular_candidates.setdefault("absent", context)
+            if negative_text.search(context):
+                continue
+            if regular_positive.search(context):
+                regular_candidates.setdefault("present", context)
+
+            weights = exam_weights.fullmatch(context)
+            clearly_high_weight = False
+            if weights:
+                mid, final, attendance = map(int, weights.groups())
+                # Conservative fallback only: explicit 90%+ exam share, total 100%.
+                clearly_high_weight = (
+                    mid + final + attendance == 100 and mid + final >= 90
+                    and mid > 0 and final > 0
+                )
+            if heavy_explicit.search(context) or clearly_high_weight:
+                heavy_candidates.append(context)
+
+        if len(regular_candidates) == 1:
+            regular_status, regular_evidence = next(iter(regular_candidates.items()))
+            add("assignment_regular", regular_status, regular_evidence)
+
+        if heavy_candidates and not exam_conflict and not re.search(
+            r"시험\s*(?:비중|부담)(?:이|은|는)?\s*(?:낮|적|크지\s*않|높지\s*않)|"
+            r"시험(?:은|이)?\s*없", source
+        ):
+            add("exam_heavy", "present", heavy_candidates[0])
+
         for feature in list(features):
             name = feature["feature"]
             status = feature["status"]
@@ -619,9 +690,19 @@ def complete_explicit_features(result, input_reviews, correction_logs):
                                 add("presentation_repeated", "present", evidence)
 
             if name in ("group_assignment", "individual_assignment"):
-                if status == "present" and re.search(
-                    r"매주|정기적으로|매\s*수업",
-                    evidence
+                if (
+                    status == "present"
+                    and isinstance(evidence, str)
+                    and evidence
+                    and evidence in source
+                    and "absent" not in regular_candidates
+                    and not uncertain_text.search(evidence)
+                    and not re.search(
+                        r"(?:매주|격주|정기적으로)\s*(?:(?:내지|나오지|제출하지)\s*않|안\s*내)"
+                        r"|(?:매주|격주|정기적으로)\s*(?:과제|보고서|감상문)(?:가|는|은)?\s*없",
+                        evidence
+                    )
+                    and re.search(r"매주|격주|정기적으로|매\s*수업", evidence)
                 ):
                     add("assignment_regular", "present", evidence)
 
