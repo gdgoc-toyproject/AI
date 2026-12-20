@@ -1,5 +1,6 @@
 # Python
 .venv/
+.venv-api/
 venv/
 __pycache__/
 *.pyc
@@ -9,6 +10,14 @@ __pycache__/
 .env
 .env.*
 !.env.example
+.aws/
+credentials
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # IDE
 .vscode/

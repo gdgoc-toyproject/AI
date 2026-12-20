@@ -1,0 +1,408 @@
+{
+  "aggregated_results": [
+    {
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "features": {
+        "exam": {
+          "category": "assessment",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {},
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "feedback": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "provided": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "workload": {
+          "category": "difficulty",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "high": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "presentation": {
+          "category": "participation",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "individual": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "student_care": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "considerate": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "team_project": {
+          "category": "collaboration",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {},
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "group_activity": {
+          "category": "collaboration",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "activity": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 1,
+            "medium": 0,
+            "unknown": 0
+          }
+        },
+        "exam_difficulty": {
+          "category": "assessment",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "hard": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "group_assignment": {
+          "category": "collaboration",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "assignment": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 1,
+            "medium": 0,
+            "unknown": 0
+          }
+        },
+        "question_response": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 2,
+          "present_count": 2,
+          "value_distribution": {
+            "active": 1,
+            "insufficient": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 2
+          }
+        },
+        "assignment_regular": {
+          "category": "difficulty",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {},
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "professor_kindness": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "mixed": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        }
+      },
+      "course_id": 101,
+      "section_id": null,
+      "professor_id": 15,
+      "review_count": 6,
+      "analysis_scope": "course",
+      "avoidance_counts": {
+        "EXAM_HEAVY": null,
+        "PRESENTATION": null,
+        "TEAM_PROJECT": 1,
+        "STRICT_ATTENDANCE": null,
+        "WEEKLY_ASSIGNMENT": 1
+      },
+      "insufficient_data": false,
+      "analyzed_review_count": 6
+    },
+    {
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null
+      },
+      "features": {
+        "exam": {
+          "category": "assessment",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {},
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "feedback": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "provided": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "workload": {
+          "category": "difficulty",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "high": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "presentation": {
+          "category": "participation",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "individual": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "student_care": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "considerate": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "team_project": {
+          "category": "collaboration",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {},
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "group_activity": {
+          "category": "collaboration",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "activity": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 1,
+            "medium": 0,
+            "unknown": 0
+          }
+        },
+        "exam_difficulty": {
+          "category": "assessment",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "hard": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "group_assignment": {
+          "category": "collaboration",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "assignment": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 1,
+            "medium": 0,
+            "unknown": 0
+          }
+        },
+        "question_response": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 2,
+          "present_count": 2,
+          "value_distribution": {
+            "active": 1,
+            "insufficient": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 2
+          }
+        },
+        "assignment_regular": {
+          "category": "difficulty",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {},
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        },
+        "professor_kindness": {
+          "category": "instructor",
+          "absent_count": 0,
+          "mention_count": 1,
+          "present_count": 1,
+          "value_distribution": {
+            "mixed": 1
+          },
+          "frequency_distribution": {
+            "low": 0,
+            "high": 0,
+            "medium": 0,
+            "unknown": 1
+          }
+        }
+      },
+      "course_id": 101,
+      "section_id": 1,
+      "professor_id": 15,
+      "review_count": 6,
+      "analysis_scope": "section",
+      "avoidance_counts": {
+        "EXAM_HEAVY": null,
+        "PRESENTATION": null,
+        "TEAM_PROJECT": 1,
+        "STRICT_ATTENDANCE": null,
+        "WEEKLY_ASSIGNMENT": 1
+      },
+      "insufficient_data": false,
+      "analyzed_review_count": 6
+    }
+  ]
+}
